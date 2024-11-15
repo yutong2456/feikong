@@ -159,7 +159,7 @@
           <Type>0</Type>
           <LineNumber>763</LineNumber>
           <EnabledFlag>0</EnabledFlag>
-          <Address>134251000</Address>
+          <Address>134251004</Address>
           <ByteObject>0</ByteObject>
           <HtxType>0</HtxType>
           <ManyObjects>0</ManyObjects>
@@ -175,7 +175,7 @@
           <Type>0</Type>
           <LineNumber>155</LineNumber>
           <EnabledFlag>0</EnabledFlag>
-          <Address>134253412</Address>
+          <Address>134253416</Address>
           <ByteObject>0</ByteObject>
           <HtxType>0</HtxType>
           <ManyObjects>0</ManyObjects>
@@ -295,7 +295,7 @@
         <Mm>
           <WinNumber>1</WinNumber>
           <SubType>0</SubType>
-          <ItemText>data</ItemText>
+          <ItemText>_ZN3DJI4OSDK15OpenProtocolCMD6CMDSet9VirtualRC4dataE</ItemText>
           <AccSizeX>0</AccSizeX>
         </Mm>
       </MemoryWindow1>
@@ -829,7 +829,7 @@
 
   <Group>
     <GroupName>DJIlib</GroupName>
-    <tvExp>1</tvExp>
+    <tvExp>0</tvExp>
     <tvExpOptDlg>0</tvExpOptDlg>
     <cbSel>0</cbSel>
     <RteFlg>0</RteFlg>

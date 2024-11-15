@@ -79,7 +79,7 @@ typedef struct _Flow
 	int16_t  OF_DY2;
 	int16_t  OF_DX2FIX;//XY轴厘米移动速率修正值
 	int16_t  OF_DY2FIX;
-  uint16_t OF_ALT;//高度
+    uint16_t OF_ALT;//高度
 	uint16_t OF_ALT2;//融合后的高度		//OF_前缀为当前位置信息，2后缀为融合后
 	uint16_t HISTORY_OF_ALT[HISTORY_DATA_LENGTH];
 	uint16_t TAR_ALT;

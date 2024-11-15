@@ -415,7 +415,7 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 	}
 	if (num==2)
 	{
-		if (*(data+num)==0x51)
+		if (*(data+num)==0x51)  
 		{
 			num=3;
 		}
@@ -427,71 +427,71 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 	
 	if (num==3)
 	{
-			switch(data[4])
-			{
-				case 0:
-					Flow.DX_0 = (int16_t)data[6];	
-					Flow.DY_0 = (int16_t)data[7];	
-					Flow.QUALITY=data[8];
-			        break;
-				case 1:
-					Flow.DX_1 = (int16_t)(data[6]);	
-					Flow.DY_1 = (int16_t)(data[7]);	
-					Flow.QUALITY=data[8];
-					break;
-				case 2:
-                    if(data[5]==1)
-					{
-						
-						Flow.DX=Flow.DX_2 = (int16_t)((data[6+j]<<8)|data[5+j]);						
-						Flow.DY=Flow.DY_2 = (int16_t)((data[8+j]<<8)|data[7+j]);
-							
-						Flow.DX_FIX =  (int16_t)((data[10+j]<<8)|data[9+j]);
-						Flow.DY_FIX =(int16_t)((data[12+j]<<8)|data[11+j]);
-
-						Flow.DIS_X = (int16_t)((data[14+j]<<8)|data[13+j]);
-						Flow.DIS_Y = (int16_t)((data[16+j]<<8)|data[15+j]);
-																
-						
-						flow_time = (v->protocolLayer->getDriver()->getTimeStamp() - last_time) * 0.001f;
-						last_time = v->protocolLayer->getDriver()->getTimeStamp();
-
+		switch(data[4])
+		{
+			case 0:
+				Flow.DX_0 = (int16_t)data[6];	
+				Flow.DY_0 = (int16_t)data[7];	
+				Flow.QUALITY=data[8];
+				break;
+			case 1:
+				Flow.DX_1 = (int16_t)(data[6]);	
+				Flow.DY_1 = (int16_t)(data[7]);	
+				Flow.QUALITY=data[8];
+				break;
+			case 2:
+				if(data[5]==1)
+				{
 					
-						//水平方向数据融合
-						Flow.V_fusion_x=data_fusion_x.update_velocity(Flow.DX_FIX,accel_ground.x,flow_time);
-						Flow.V_fusion_y=data_fusion_y.update_velocity(Flow.DY_FIX,-accel_ground.y,flow_time);
-						//高度方向数据融合
-						Flow.fusion_height = data_fusion_z.update_velocity(Flow.ALT,a3height,flow_time);	
-						static float param_R = 0;
-						static float v_mode = 0;
-						static float r_min = 1;
-						static float r_max = 1500;
-						v_mode = powf(Flow.DX_FIX,2) + powf(Flow.DY_FIX,2);
-						v_mode = sqrtf(v_mode);
-						param_R = 10 * v_mode*v_mode + 1;       //平方，系数为10或15
-					
+					Flow.DX=Flow.DX_2 = (int16_t)((data[6+j]<<8)|data[5+j]);						
+					Flow.DY=Flow.DY_2 = (int16_t)((data[8+j]<<8)|data[7+j]);
+						
+					Flow.DX_FIX =  (int16_t)((data[10+j]<<8)|data[9+j]);
+					Flow.DY_FIX =(int16_t)((data[12+j]<<8)|data[11+j]);
 
-						param_R = std_lib::constrain<float>(param_R,r_min,r_max);
-						data_fusion_x.chagne_R(param_R);
-						data_fusion_y.chagne_R(param_R);
+					Flow.DIS_X = (int16_t)((data[14+j]<<8)|data[13+j]);
+					Flow.DIS_Y = (int16_t)((data[16+j]<<8)|data[15+j]);
+															
+					
+					flow_time = (v->protocolLayer->getDriver()->getTimeStamp() - last_time) * 0.001f;
+					last_time = v->protocolLayer->getDriver()->getTimeStamp();
+
+				
+					//水平方向数据融合
+					Flow.V_fusion_x=data_fusion_x.update_velocity(Flow.DX_FIX,accel_ground.x,flow_time);
+					Flow.V_fusion_y=data_fusion_y.update_velocity(Flow.DY_FIX,-accel_ground.y,flow_time);
+					//高度方向数据融合
+					Flow.fusion_height = data_fusion_z.update_velocity(Flow.ALT,a3height,flow_time);	
+					static float param_R = 0;
+					static float v_mode = 0;
+					static float r_min = 1;
+					static float r_max = 1500;
+					v_mode = powf(Flow.DX_FIX,2) + powf(Flow.DY_FIX,2);
+					v_mode = sqrtf(v_mode);
+					param_R = 10 * v_mode*v_mode + 1;       //平方，系数为10或15
+				
+
+					param_R = std_lib::constrain<float>(param_R,r_min,r_max);
+					data_fusion_x.chagne_R(param_R);
+					data_fusion_y.chagne_R(param_R);
 
 //						Flow.DISTANCE_X += flow_time * Flow.V_fusion_x;
 //						Flow.DISTANCE_Y += flow_time * Flow.V_fusion_y; 
-						
-						Flow.DISTANCE_X += flow_time * Flow.DX_FIX;
-						Flow.DISTANCE_Y += flow_time * Flow.DY_FIX; 
-						
-						Flow.INTEG_Y  += flow_time * Flow.DY_0; 
-						
-						TIME+= flow_time;
-						Flow.QUALITY=data[18];
-				
-				}					
-					break;
-				
-				default:
-					break;
-				}
+					
+					Flow.DISTANCE_X += flow_time * Flow.DX_FIX;
+					Flow.DISTANCE_Y += flow_time * Flow.DY_FIX; 
+					
+					Flow.INTEG_Y  += flow_time * Flow.DY_0; 
+					
+					TIME+= flow_time;
+					Flow.QUALITY=data[18];
+			
+			}					
+				break;
+			
+			default:
+				break;
+			}
 				num=5;
 			}
 	if (num==4)
@@ -541,8 +541,10 @@ extern "C" void USART1_IRQHandler(void)
 		{
 			DMA_Cmd(DMA2_Stream5 , DISABLE);
 			DMA_ClearFlag(DMA2_Stream5 , DMA_FLAG_TCIF5); 
+
 			buff_length = RX_BUF_NUM - DMA_GetCurrDataCounter(DMA2_Stream5);
 			optical_data_analysis(rx_data , buff_length-1);
+
 			DMA_SetCurrDataCounter(DMA2_Stream5 , 80);
 			DMA_Cmd(DMA2_Stream5 , ENABLE);
         	USART_ReceiveData(USART1);			

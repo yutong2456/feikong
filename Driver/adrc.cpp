@@ -210,9 +210,9 @@ void Fhan_Data::ADRC_Control(float expect_ADRC,float feedback,float _speed,float
            **
      ********/
       /********状态误差反馈率***/
-      this->e0 += this->e1*this->h;//״̬������
-      this->e1 = this->x1-this->y;//״̬ƫ����.���۲�ֵ��Ϊϵͳ����y��������С��׼ȷ
-      this->e2 = this->x2-this->speed;//״̬΢��������õ���ʵ���ٶȣ����ڹ۲������⣬�۲��ٶ��нϴ�����
+      this->e0 += this->e1*this->h;
+      this->e1 = this->x1-this->y;
+      this->e2 = this->x2-this->speed;
     
       angle = _angle;
     

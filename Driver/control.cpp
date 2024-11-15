@@ -5,7 +5,7 @@
 #ifdef PID_pid
 bool auto_success_flag =false;
 bool RC_move_flag = false;
-bool Fixed_point_flag=false;  //¶¨µãËøµĞ±êÖ¾Î»£¬ÓÃÓÚËø×¡µĞÈË£¬Ïû³ıË®Æ½Î»ÒÆ¸ß¶È±ä»¯µÄÓ°Ïì
+bool Fixed_point_flag=false;  //å®šç‚¹é”æ•Œæ ‡å¿—ä½ï¼Œç”¨äºé”ä½æ•Œäººï¼Œæ¶ˆé™¤æ°´å¹³ä½ç§»é«˜åº¦å˜åŒ–çš„å½±å“
 static bool sdk_mode = 0;
 float last_current_x[50];
 float last_current_y[50];
@@ -27,14 +27,14 @@ float speed_x_outmax= 5 ;        //4;    //6;                                   
 
 //posi p = 3;i = 0.0004(speed p = 0.12;d = 0)
 float position_y_p=1.8;//1.65;//1.0*0.7;//3;//1;
-float position_y_i=0;//0.85;//1.2*0.7;//0.0004;//ËÙ¶Èp=0.12d=0µÄÇé¿ö//0;
+float position_y_i=0;//0.85;//1.2*0.7;//0.0004;//é€Ÿåº¦p=0.12d=0çš„æƒ…å†µ//0;
 float position_y_d=0;//0.015*0.001*0.7;
 float position_y_imax=0;
 float position_y_outmax=17;
 
 float speed_y_p=0.12;//0.22;//0.3;//0.12;//0.15
 float speed_y_i=50;
-float speed_y_d=0;//0.0000001;//0.032*0.001;//0.000032;//0.000045;//0;//ÉÏÎ»»úµ÷²Î³öÀ´´Ë´¦Òª³Ë0.001£¡
+float speed_y_d=0;//0.0000001;//0.032*0.001;//0.000032;//0.000045;//0;//ä¸Šä½æœºè°ƒå‚å‡ºæ¥æ­¤å¤„è¦ä¹˜0.001ï¼
 float speed_y_imax=2;
 float speed_y_outmax=5;
 
@@ -59,7 +59,7 @@ bool flag = false;
 //0.16(0.14)-0.022
 //float speed_y_p=0.26;//0.22;//0.3;//0.12;//0.15
 //float speed_y_i=0;
-//float speed_y_d=0;//0.0000001;//0.032*0.001;//0.000032;//0.000045;//0;//ÉÏÎ»»úµ÷²Î³öÀ´´Ë´¦Òª³Ë0.001£¡
+//float speed_y_d=0;//0.0000001;//0.032*0.001;//0.000032;//0.000045;//0;//ä¸Šä½æœºè°ƒå‚å‡ºæ¥æ­¤å¤„è¦ä¹˜0.001ï¼
 //float speed_y_imax=0;
 //float speed_y_outmax=10;
 float 	z_divisor=1;
@@ -117,11 +117,11 @@ uint64_t pid_gettick()
 }
 
 /*
- ½âËãÇã½Çº¯Êı£º
- ÊäÈëÉä»÷·½ÏòĞèÒªÇãĞ±µÄ²¹³¥½Ç¶È¼°ÔÆÌ¨ÓëxÖáÕı·½Ïò¼Ğ½Ç£¬
- Êä³öx£¬y·½ÏòĞèÒªÇãĞ±µÄ²¹³¥½Ç¶È
+ è§£ç®—å€¾è§’å‡½æ•°ï¼š
+ è¾“å…¥å°„å‡»æ–¹å‘éœ€è¦å€¾æ–œçš„è¡¥å¿è§’åº¦åŠäº‘å°ä¸xè½´æ­£æ–¹å‘å¤¹è§’ï¼Œ
+ è¾“å‡ºxï¼Œyæ–¹å‘éœ€è¦å€¾æ–œçš„è¡¥å¿è§’åº¦
 */
-// delta:ÔÆÌ¨ÖĞÖµºÍ·É¿ØxÕı·½ÏòµÄ¼Ğ½Ç 
+// delta:äº‘å°ä¸­å€¼å’Œé£æ§xæ­£æ–¹å‘çš„å¤¹è§’ 
 //#define PI 3.14159265
 
 void DecomposeAngle(double alpha, double delta, double* xangle, double* yangle)
@@ -129,59 +129,58 @@ void DecomposeAngle(double alpha, double delta, double* xangle, double* yangle)
 	*yangle = -2*asin(sin(delta*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
 	*xangle = 2*asin(sin((90.0 - delta)*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
  } 
-//onboard sdk ·¢ËÍ¿ØÖÆ·É»úÎ»ÖÃÖ¸Áî
+//onboard sdk å‘é€æ§åˆ¶é£æœºä½ç½®æŒ‡ä»¤
 void control_task()
 {    
 	  
 	  static uint64_t tick             = 0;
 	  static fp32     target_angle_yaw = 0.0f;
-		double xangle;
-		double yangle;
-	
-	
-    //ÓÃÒ£¿ØÒ¡¸Ë¿ªÆô»òÕß¹Ø±Õonboard sdkÄ£Ê½	  ×¢ÒâÒª¶á»Ø¿ØÖÆÈ¨»òÕß·ÅÆú¿ØÖÆÈ¨  ·½±ã·É»ú³öÎÊÌâ¿ÉÒÔÓÃÒ£¿ØÆ÷ÍË³ö¿ª·¢ÕßÄ£Ê½  ½«¹âÁ÷¾àÀëÇå³ı
-	  if (rc_data.gear <= SDK_MODE && sdk_mode == false)
-		{
-				sdk_mode = true;
-			  v->obtainCtrlAuthority();
-			  Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
-			  Flow.TAR_POSITION_X =Flow.TAR_POSITION_Y =0;
-			  Flow.DIS_x_last=Flow.DIS_X;
-			  Flow.DIS_y_last=Flow.DIS_Y;
-				xy_divisor = 1;
-				CarPass = false;
-		}
-		else if (rc_data.gear > REMOTE_MODE && sdk_mode == true)
-		{
-			sdk_mode = false;	
-			v->releaseCtrlAuthority();
-			printf("release!\n");
-		}
-		//·É»úÃ»ÓĞÆğ·ÉÇ°°Ñµ±Ç°¼¤¹â»òÕß³¬Éù²¨¸ß¶ÈÊı¾İ¼ÇÎªÄ¿±ê¸ß¶È(·ÉĞĞ¹ı³ÌÖĞÊµ¼ÊÉÏ¿¿·É»úÉÏµÄÆøÑ¹¼Æ£¬µÚÈı·½²â¾àÖ»ÊÇ·ÀÖ¹·É»úÊÒÄÚ·ÉĞĞ)
-		if (v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::STOPED)
-	  {
+	  double xangle;
+	  double yangle;
+       
+    //ç”¨é¥æ§æ‘‡æ†å¼€å¯æˆ–è€…å…³é—­onboard sdkæ¨¡å¼	  æ³¨æ„è¦å¤ºå›æ§åˆ¶æƒæˆ–è€…æ”¾å¼ƒæ§åˆ¶æƒ  æ–¹ä¾¿é£æœºå‡ºé—®é¢˜å¯ä»¥ç”¨é¥æ§å™¨é€€å‡ºå¼€å‘è€…æ¨¡å¼  å°†å…‰æµè·ç¦»æ¸…é™¤
+      if (rc_data.gear <= SDK_MODE && sdk_mode == false)
+    	{
+    			sdk_mode = true;
+    		  v->obtainCtrlAuthority();
+    		  Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
+    		  Flow.TAR_POSITION_X =Flow.TAR_POSITION_Y =0;
+    		  Flow.DIS_x_last=Flow.DIS_X;
+    		  Flow.DIS_y_last=Flow.DIS_Y;
+    			xy_divisor = 1;
+    			CarPass = false;
+    	}
+    	else if (rc_data.gear > REMOTE_MODE && sdk_mode == true)
+    	{
+    		sdk_mode = false;	
+    		v->releaseCtrlAuthority();
+    		printf("release!\n");
+    	}
+    	//é£æœºæ²¡æœ‰èµ·é£å‰æŠŠå½“å‰æ¿€å…‰æˆ–è€…è¶…å£°æ³¢é«˜åº¦æ•°æ®è®°ä¸ºç›®æ ‡é«˜åº¦(é£è¡Œè¿‡ç¨‹ä¸­å®é™…ä¸Šé é£æœºä¸Šçš„æ°”å‹è®¡ï¼Œç¬¬ä¸‰æ–¹æµ‹è·åªæ˜¯é˜²æ­¢é£æœºå®¤å†…é£è¡Œ)
+    	if (v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::STOPED)
+      {
         Flow.TAR_ALT = Flow.ALT;
-		}
-		//¶¯ÓÍÃÅÒ¡¸ËºóÒªÖØĞÂÈ·¶¨µÚÈı·½²â¾àÄ£¿éÄ¿±ê¸ß¶È£¬·½±ã·ÉĞĞÎ¬³Ö¸ß¶ÈÎÈ¶¨
-		if ((rc_data.throttle != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() !=  VehicleStatus::FlightStatus::STOPED)
-		{			
+    	}
+    	//åŠ¨æ²¹é—¨æ‘‡æ†åè¦é‡æ–°ç¡®å®šç¬¬ä¸‰æ–¹æµ‹è·æ¨¡å—ç›®æ ‡é«˜åº¦ï¼Œæ–¹ä¾¿é£è¡Œç»´æŒé«˜åº¦ç¨³å®š
+    	if ((rc_data.throttle != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() !=  VehicleStatus::FlightStatus::STOPED)
+    	{			
         tick = v->protocolLayer->getDriver()->getTimeStamp();	
         Flow.DETERMINED = false;
-		}
-		else
-		{
-			  //¶¯ÓÍÃÅ»ØÖĞÒ»¶ÎÊ±¼äºóÔÙ¼ÇÏÂÄ¿±ê¸ß¶È£¬ÏÈÈÃ·É»ú´¹Ö±·½ÏòÉÏµÄËÙ¶È½µµÍ£¬²»È»Á¢ÂíÈ·ÈÏ¸ß¶È·´Ó¦¿ÉÄÜÓĞµã¾çÁÒ
-			  if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT && Flow.DETERMINED == false)                                                                                                                                                 
-		    {
-					  Flow.TAR_ALT = Flow.ALT;
-					  Flow.DETERMINED = true;
-						z_divisor = 1;
-						CarPass = false;
-						xy_divisor = 1;
-				}	
-		}
+    	}
+    	else
+    	{
+    		  //åŠ¨æ²¹é—¨å›ä¸­ä¸€æ®µæ—¶é—´åå†è®°ä¸‹ç›®æ ‡é«˜åº¦ï¼Œå…ˆè®©é£æœºå‚ç›´æ–¹å‘ä¸Šçš„é€Ÿåº¦é™ä½ï¼Œä¸ç„¶ç«‹é©¬ç¡®è®¤é«˜åº¦ååº”å¯èƒ½æœ‰ç‚¹å‰§çƒˆ
+    		  if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT && Flow.DETERMINED == false)                                                                                                                                                 
+    	    {
+    				  Flow.TAR_ALT = Flow.ALT;
+    				  Flow.DETERMINED = true;
+    					z_divisor = 1;
+    					CarPass = false;
+    					xy_divisor = 1;
+    		}	
+    	}
 
-//		/*¾ÉµÄ¼¤¹â²â¾àÓĞÎÊÌâ£¬×Ü»á·É×Å·É×ÅÊı¾İ¹Ì¶¨255»ò65535*/
+//		/*æ—§çš„æ¿€å…‰æµ‹è·æœ‰é—®é¢˜ï¼Œæ€»ä¼šé£ç€é£ç€æ•°æ®å›ºå®š255æˆ–65535*/
 //		if(Flow.OF_ALT == 255 || Flow.OF_ALT == 65535){
 //			FlowDeadTimes += 1; 
 //		}else{
@@ -190,36 +189,36 @@ void control_task()
 //		if(FlowDeadTimes >= 200) {
 //			FlowDead = true;
 //			FlowDeadTimes = 0;
-//		}//1ÃëÄÚ¸ß¶ÈÊı¾İ¶¼ÊÇ255 Ò»°ãÊÇ¼¤¹â²â¾àÃ»ÁË
+//		}//1ç§’å†…é«˜åº¦æ•°æ®éƒ½æ˜¯255 ä¸€èˆ¬æ˜¯æ¿€å…‰æµ‹è·æ²¡äº†
 //		FlowDead = FlowDead ||(Flow.ALT_RATE_OF_CHANGE >= 180);
 //		if(CarPass){
 ////			z_divisor = 0.001;
 //			FlowDeadTimes = 0;
 //		}
 		
-		//¼ÆËãÉä»÷²¹³¥²¢½âËã
-		DecomposeAngle(GimbalData.ShootFre*FeedForward,//Ó¦³¯Ç¹¿Ú·½Ïò²¹³¥µÄ½Ç¶È
-									 GimbalData.DelAng, //Ç¹¿ÚÓë·É¿ØµÄ½Ç¶È²î
-									 &xangle, //½âËã´ÖÀ´µÄxy²¹³¥½Ç¶È
+		//è®¡ç®—å°„å‡»è¡¥å¿å¹¶è§£ç®—
+		DecomposeAngle(GimbalData.ShootFre*FeedForward,//åº”æœæªå£æ–¹å‘è¡¥å¿çš„è§’åº¦
+									 GimbalData.DelAng, //æªå£ä¸é£æ§çš„è§’åº¦å·®
+									 &xangle, //è§£ç®—ç²—æ¥çš„xyè¡¥å¿è§’åº¦
 									 &yangle); 
 		
-    //¿ØÖÆÎŞÈË»úÎ»ÖÃ ¿ÉÒÔ¿´ÏÂ¿ØÖÆÎ»ÖÃÒÔ¼°¸ß¶ÈµÄAPI£¬¿ÉÒÔ¸ù¾İ×Ô¼ºµÄĞèÇóÈ¥ĞŞ¸ÄAPI£¬²»¶¯·½ÏòÒ¡¸ËµÄÊ±ºò£¬Ë®Æ½Î»ÖÃÊ¹ÓÃ¹âÁ÷Êı¾İ½øĞĞ±Õ»·¿ØÖÆ£¬²»¶¯ÓÍÃÅµÄÊ±ºò£¬ÓÃ¼¤¹â»òÕß³¬Éù²¨½øĞĞ´¹Ö±·½ÏòµÄËÙ¶È¿ØÖÆ	
+	//æ§åˆ¶æ— äººæœºä½ç½® å¯ä»¥çœ‹ä¸‹æ§åˆ¶ä½ç½®ä»¥åŠé«˜åº¦çš„APIï¼Œå¯ä»¥æ ¹æ®è‡ªå·±çš„éœ€æ±‚å»ä¿®æ”¹APIï¼Œä¸åŠ¨æ–¹å‘æ‘‡æ†çš„æ—¶å€™ï¼Œæ°´å¹³ä½ç½®ä½¿ç”¨å…‰æµæ•°æ®è¿›è¡Œé—­ç¯æ§åˆ¶ï¼Œä¸åŠ¨æ²¹é—¨çš„æ—¶å€™ï¼Œç”¨æ¿€å…‰æˆ–è€…è¶…å£°æ³¢è¿›è¡Œå‚ç›´æ–¹å‘çš„é€Ÿåº¦æ§åˆ¶	
 		if ((rc_data.pitch != 0 || rc_data.roll != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
 		{
-		//¸©Ñö»òºá¹ö²»Îª0µÄ·ÉĞĞ×´Ì¬
+		//ä¿¯ä»°æˆ–æ¨ªæ»šä¸ä¸º0çš„é£è¡ŒçŠ¶æ€
 				flag = false;
 				Fixed_point_flag=0;
-         if (rc_data.throttle != 0)			
-             //v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
+	     if (rc_data.throttle != 0)			
+	         //v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
 			 v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE , -rc_data.pitch/REMOTE_TO_ANGLE  , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);	
-         else 
- 			      // v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
+	     else 
+			      // v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
 				   v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE  , -rc_data.pitch/REMOTE_TO_ANGLE ,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);	    					 				 
 		}
 		else if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
 		{
-		//¸©ÑöºÍºá¹öÎª0µÄ·ÉĞĞ×´Ì¬	
-		    //×¢Òâ¹âÁ÷×îÖÕÊä³öµÄ½Ç¶ÈÒªÏŞÖÆºÃ·ù¶È	°üÀ¨apiÆäËûµÄ½Ç¶È¿ØÖÆ¡£
+		//ä¿¯ä»°å’Œæ¨ªæ»šä¸º0çš„é£è¡ŒçŠ¶æ€	
+		    //æ³¨æ„å…‰æµæœ€ç»ˆè¾“å‡ºçš„è§’åº¦è¦é™åˆ¶å¥½å¹…åº¦	åŒ…æ‹¬apiå…¶ä»–çš„è§’åº¦æ§åˆ¶ã€‚
 				flag = true;
 			if (rc_data.throttle != 0)
 			  {
@@ -228,22 +227,17 @@ void control_task()
 				   Fixed_point_flag=0;
 			  }
 			      
-        	else
+	    	else
 			{
 				//v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , -Flow.TAR_ANGLE_PITCH + xangle, rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
 					v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
 			}
- 			        					 
+			        					 
 		}
-		
-		
-		
-		
-		
-		
-		
-		/*×Ô¶¯º½Ïß²¿·Ö*/
-//		if(rc_data.gear < 0 && autoflighting == false)//×óÒ¡¸Ë¸Õ²¦µ½ÉÏ
+
+
+		/*è‡ªåŠ¨èˆªçº¿éƒ¨åˆ†*/
+//		if(rc_data.gear < 0 && autoflighting == false)//å·¦æ‘‡æ†åˆšæ‹¨åˆ°ä¸Š
 //		{
 //			armMotors = false;
 //			takeoff = false;
@@ -252,7 +246,7 @@ void control_task()
 //		{
 //			autoflight();
 //			autoflighting = true;
-//		}else if(rc_data.gear == 0 && autoflighting == true){//×óÒ¡¸Ë¸Õ´ÓÉÏ²¦µ½ÖĞ¼ä
+//		}else if(rc_data.gear == 0 && autoflighting == true){//å·¦æ‘‡æ†åˆšä»ä¸Šæ‹¨åˆ°ä¸­é—´
 //			autoflighting = false;
 //			Flow.TAR_POSITION_X = 0;
 //			Flow.DISTANCE_X = 0;
@@ -269,7 +263,7 @@ void autoflight(void)
 //		
 //		if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::STOPED)
 //		{
-//			/*Æğ½°*/
+//			/*èµ·æ¡¨*/
 //			if(!armMotors){
 //				//v->control->takeoff();
 //				//v->control->action(FlightCommand::startMotor, wait_timeout);
@@ -279,15 +273,15 @@ void autoflight(void)
 //				Flow.TAR_POSITION_Y = 0;
 //			}
 //			
-//		}else if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::ON_GROUND)//||Flow.OF_ALT<35 ¹âÁ÷ËÀÇø
+//		}else if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::ON_GROUND)//||Flow.OF_ALT<35 å…‰æµæ­»åŒº
 //		{
-//				/*Æğ·É*/
+//				/*èµ·é£*/
 ////				v->control->attitudeAndVertPosCtrl(0, 0, 0, 3500/REMOTE_TO_VERTICAL);
 //				Flow.TAR_ALT = 150;
 //				takeoff = true;
 //		}else if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
 //		{
-//			/*¶¨¸ß*/
+//			/*å®šé«˜*/
 //			if(Flow.OF_ALT2 <= 140 || Flow.OF_ALT2 >= 160)
 //			{
 //				Flow.TAR_ALT = 150;
@@ -299,7 +293,7 @@ void autoflight(void)
 //				
 //			}else
 //			{
-//				/*ÏòÇ°*/
+//				/*å‘å‰*/
 //				Flow.TAR_POSITION_X = 250;
 //				Flow.TAR_POSITION_Y = 0;
 //			}
@@ -316,21 +310,21 @@ void calculate_position(void)
 	  static bool height_change_flag = false;
 	  
 	  input(Flow.DX_2,Flow.DY_2);
-	  //sdkÄ£Ê½£¬Ò£¿Ø²»ÔÚÖĞ¼äµÄÊ±ºò£¬ĞèÒªÖÃÏà¹Ø±êÖ¾Î»£¬¹Øµô¶ÔÓ¦ÖáÏòµÄÎ»ÖÃ¿ØÖÆ£¬»ØÖĞÊ±£¬Ê¹ÓÃ¹âÁ÷Êı¾İ½øĞĞÉ²³µ  
+	  //sdkæ¨¡å¼ï¼Œé¥æ§ä¸åœ¨ä¸­é—´çš„æ—¶å€™ï¼Œéœ€è¦ç½®ç›¸å…³æ ‡å¿—ä½ï¼Œå…³æ‰å¯¹åº”è½´å‘çš„ä½ç½®æ§åˆ¶ï¼Œå›ä¸­æ—¶ï¼Œä½¿ç”¨å…‰æµæ•°æ®è¿›è¡Œåˆ¹è½¦  
 	  if (rc_data.pitch!= 0)
 			  last_rc_pitch = true;
 		
 	  if (rc_data.roll != 0)
 			  last_rc_roll  = true;	
-		
 
-	  /*ÔÚ´¦ÓÚ¶¨Î»Ä£Ê½ÏÂÊ± Flow.DETERMINED == true ËµÃ÷ÒÑ¾­È·¶¨¼¤¹âÄ¿±ê¸ß¶È  ´ËÊ±·ÉĞĞ¹ı³ÌÖĞ£¬ÓĞ¿ÉÄÜ¾­¹ıÒ»Ğ©²»Æ½µÄµØ·½»òÕßĞ¡³µ´ÓÏÂÃæ¾­¹ı»òÕß·É»úÆ«º½£¨¼¤¹â²»ÔÚ·É»úÕıÖĞ¼ä£©£¬
-	    µ¼ÖÂ¼¤¹âÊı¾İÍ»±ä£¬Èç¹û±ä»¯³¬¹ıÒ»¶¨·¶Î§£¨10cm£©£¬Ï÷Èõ¼¤¹âĞŞÕı¸ß¶ÈµÄ±ÈÀı,²»È»·É»ú¸ß¶ÈÈİÒ×²»ÎÈ¶¨£¨¼¤¹âĞŞÕıµÄ±ÈÀıÏµÊı²»ÄÜÎª0£¬ÊÒÄÚÆøÑ¹¶¨¸ß²»ºÃ£©*/
+
+	  /*åœ¨å¤„äºå®šä½æ¨¡å¼ä¸‹æ—¶ Flow.DETERMINED == true è¯´æ˜å·²ç»ç¡®å®šæ¿€å…‰ç›®æ ‡é«˜åº¦  æ­¤æ—¶é£è¡Œè¿‡ç¨‹ä¸­ï¼Œæœ‰å¯èƒ½ç»è¿‡ä¸€äº›ä¸å¹³çš„åœ°æ–¹æˆ–è€…å°è½¦ä»ä¸‹é¢ç»è¿‡æˆ–è€…é£æœºåèˆªï¼ˆæ¿€å…‰ä¸åœ¨é£æœºæ­£ä¸­é—´ï¼‰ï¼Œ
+	    å¯¼è‡´æ¿€å…‰æ•°æ®çªå˜ï¼Œå¦‚æœå˜åŒ–è¶…è¿‡ä¸€å®šèŒƒå›´ï¼ˆ10cmï¼‰ï¼Œå‰Šå¼±æ¿€å…‰ä¿®æ­£é«˜åº¦çš„æ¯”ä¾‹,ä¸ç„¶é£æœºé«˜åº¦å®¹æ˜“ä¸ç¨³å®šï¼ˆæ¿€å…‰ä¿®æ­£çš„æ¯”ä¾‹ç³»æ•°ä¸èƒ½ä¸º0ï¼Œå®¤å†…æ°”å‹å®šé«˜ä¸å¥½ï¼‰*/
 		if ((Flow.ALT_RATE_OF_CHANGE >= 10) && height_change_flag == false && Flow.DETERMINED == true)
 		{
 		    height_change_flag = true;	
 				z_divisor=0.01;
-//			/*Ë®Æ½Î»ÖÃÒ²È·¶¨Ê±£¬¸ß¶È±ä»¯¹ı´óÓ¦¸ÃÊÇµ×ÏÂÓĞ³µ×Ó¾­¹ı£¬Ï÷Èõ¹âÁ÷µÄÈ¨ÖØ£¬·ÀÖ¹¸ú×Åµ×ÏÂµÄ³µ×ÓÅÜÁË*/
+//			/*æ°´å¹³ä½ç½®ä¹Ÿç¡®å®šæ—¶ï¼Œé«˜åº¦å˜åŒ–è¿‡å¤§åº”è¯¥æ˜¯åº•ä¸‹æœ‰è½¦å­ç»è¿‡ï¼Œå‰Šå¼±å…‰æµçš„æƒé‡ï¼Œé˜²æ­¢è·Ÿç€åº•ä¸‹çš„è½¦å­è·‘äº†*/
 //			if(rc_data.pitch==0||rc_data.roll == 0)
 //				xy_divisor = 0;
 		}	 
@@ -339,8 +333,8 @@ void calculate_position(void)
 				xy_divisor = 0;
 				CarPass = true;
 		}	 
-		/*½Ï³¤Ê±¼äÏÂ·½ÓĞ³µ×ÓÒÆ¶¯£¬»òÕß¾­³£ÔÚ²»Æ½µÄµØÃæ·ÉĞĞ£¬ÄÇÃ´·É»úÒòÎª¼¤¹âĞŞÕıµÄÏ÷Èõ£¬¶ÌÊ±¼ä²»»á³öÏÖµô¸ßÏÖÏó£¬µ±´¹Ö±µÄËÙ¶ÈÎÈ¶¨Ò»¶ÎÊ±¼ä£¬
-		ÖØĞÂÈ·¶¨µ±Ç°¼¤¹â¸ß¶ÈÎªÄ¿±ê¸ß¶È£¬²¢ÇÒ¼Ó´ó¼¤¹âĞŞÕı £¬ÕâÑù¿ÉÒÔ·ÀÖ¹³µ×ÓÍ£·É»úÏÂ¶Ë»òÕß·É»ú·Éµ½Ò»Ğ©Óëµ±Ç°Î»ÖÃ¸ß¶È²»Í¬µÄµØ·½³öÏÖ¸ß¶È±ä»¯ÑÏÖØÏÖÏó
+		/*è¾ƒé•¿æ—¶é—´ä¸‹æ–¹æœ‰è½¦å­ç§»åŠ¨ï¼Œæˆ–è€…ç»å¸¸åœ¨ä¸å¹³çš„åœ°é¢é£è¡Œï¼Œé‚£ä¹ˆé£æœºå› ä¸ºæ¿€å…‰ä¿®æ­£çš„å‰Šå¼±ï¼ŒçŸ­æ—¶é—´ä¸ä¼šå‡ºç°æ‰é«˜ç°è±¡ï¼Œå½“å‚ç›´çš„é€Ÿåº¦ç¨³å®šä¸€æ®µæ—¶é—´ï¼Œ
+		é‡æ–°ç¡®å®šå½“å‰æ¿€å…‰é«˜åº¦ä¸ºç›®æ ‡é«˜åº¦ï¼Œå¹¶ä¸”åŠ å¤§æ¿€å…‰ä¿®æ­£ ï¼Œè¿™æ ·å¯ä»¥é˜²æ­¢è½¦å­åœé£æœºä¸‹ç«¯æˆ–è€…é£æœºé£åˆ°ä¸€äº›ä¸å½“å‰ä½ç½®é«˜åº¦ä¸åŒçš„åœ°æ–¹å‡ºç°é«˜åº¦å˜åŒ–ä¸¥é‡ç°è±¡
 		*/
 		if (height_change_flag == true && (Flow.ALT_RATE_OF_CHANGE < 10))
 		{
@@ -356,11 +350,11 @@ void calculate_position(void)
 		    tick = v->protocolLayer->getDriver()->getTimeStamp();	 	
 		
 
-		//¸ß¶ÈÎ»ÖÃ&Ë®Æ½Î»ÖÃ»·²ÉÓÃ50HZÖ´ĞĞÆµÂÊ£¬Ë®Æ½Î»ÖÃµÄËÙ¶È»·Ê¹ÓÃ100HZ
+		//é«˜åº¦ä½ç½®&æ°´å¹³ä½ç½®ç¯é‡‡ç”¨50HZæ‰§è¡Œé¢‘ç‡ï¼Œæ°´å¹³ä½ç½®çš„é€Ÿåº¦ç¯ä½¿ç”¨100HZ
 		frequency_50HZ++;
 		if (frequency_50HZ == 2)
 		{
-						/*Í¨¹ı×ó±ß²¦¸Ë¸ü¸ÄtargetÖµ*/
+						/*é€šè¿‡å·¦è¾¹æ‹¨æ†æ›´æ”¹targetå€¼*/
 //			if(rc_data.gear<0)
 //			{
 //				  Flow.TAR_POSITION_X = 100;
@@ -381,16 +375,14 @@ void calculate_position(void)
 				Flow.TAR_SPEED_Y=Pid_position_y.Adjust();
 			  if (rc_data.throttle != 0)
 				{
-            //¸Ä±ä¸ß¶ÈµÄÊ±ºò£¬¿ÉÒÔ°Ñ¹âÁ÷µÄ²ÎÊı¸ÄĞ¡µã£¬µÈ¸ß¶ÈÈ·¶¨ÔÙ»Ö¸´£¬ÒòÎª·É»ú¸ß¶È±ä»¯£¬»áÒıÆğ¹âÁ÷Êı¾İ±ä»¯
+	        //æ”¹å˜é«˜åº¦çš„æ—¶å€™ï¼Œå¯ä»¥æŠŠå…‰æµçš„å‚æ•°æ”¹å°ç‚¹ï¼Œç­‰é«˜åº¦ç¡®å®šå†æ¢å¤ï¼Œå› ä¸ºé£æœºé«˜åº¦å˜åŒ–ï¼Œä¼šå¼•èµ·å…‰æµæ•°æ®å˜åŒ–
 					  Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
 					  Flow.DIS_x_last=Flow.DIS_X;
 					  Flow.DIS_y_last=Flow.DIS_Y;
 						xy_divisor = 1;
 						CarPass = false;
-						
-						
 				}
-		    //ÓÍÃÅ»ØÖĞ²¢ÇÒÄ¿±ê¸ß¶ÈÈ·¶¨£¬ÓÃPIDÊä³ö¿ØÖÆ·É»úµÄ´¹Ö±·½ÏòËÙ¶È£¬·ÀÖ¹·É»úµô¸ßÑÏÖØ
+		    //æ²¹é—¨å›ä¸­å¹¶ä¸”ç›®æ ‡é«˜åº¦ç¡®å®šï¼Œç”¨PIDè¾“å‡ºæ§åˆ¶é£æœºçš„å‚ç›´æ–¹å‘é€Ÿåº¦ï¼Œé˜²æ­¢é£æœºæ‰é«˜ä¸¥é‡
 				if (rc_data.throttle == 0 && Flow.DETERMINED == 1)
 				{
 						//Flow.TAR_SPEED_Z = Position_Type_PID(&err_position_z , &Pid_position_z , Flow.OF_ALT, Flow.TAR_ALT        );
@@ -403,23 +395,23 @@ void calculate_position(void)
 		}
 		
 
-	  /*   ·½Ïò¸Ë»ØÖĞµÄÊ±ºò£¬´ËÊ±ÓÃ¹âÁ÷µÄÊı¾İ½øĞĞÉ²³µ²¢ÇÒĞüÍ£ £¬ÏÈÈÃ·É»úÍ£ÏÂÀ´£¬ËùÒÔ°ÑÄ¿±êËÙ¶ÈÉèÖÃÎª0£¬µ±·É»úË®Æ½Î»ÖÃÒÆ¶¯±äÂıÊ±£¬
-		   È·¶¨Ò»¶ÎÊ±¼äÄÚËÙ¶È±äÂı¡£ÕâÊ±¾Í¿ÉÒÔ°Ñµ±Ç°Î»ÖÃ¼ÇÎªÄ¿±êÎ»ÖÃ 
+	  /*   æ–¹å‘æ†å›ä¸­çš„æ—¶å€™ï¼Œæ­¤æ—¶ç”¨å…‰æµçš„æ•°æ®è¿›è¡Œåˆ¹è½¦å¹¶ä¸”æ‚¬åœ ï¼Œå…ˆè®©é£æœºåœä¸‹æ¥ï¼Œæ‰€ä»¥æŠŠç›®æ ‡é€Ÿåº¦è®¾ç½®ä¸º0ï¼Œå½“é£æœºæ°´å¹³ä½ç½®ç§»åŠ¨å˜æ…¢æ—¶ï¼Œ
+		   ç¡®å®šä¸€æ®µæ—¶é—´å†…é€Ÿåº¦å˜æ…¢ã€‚è¿™æ—¶å°±å¯ä»¥æŠŠå½“å‰ä½ç½®è®°ä¸ºç›®æ ‡ä½ç½® 
 		*/
 		
-		if (last_rc_pitch == true && rc_data.pitch == 0)//¸Õ»ØÖĞÒ»¶ÎÊ±¼ä£¬Ä¿±êËÙ¶ÈÖÃÎª0
+		if (last_rc_pitch == true && rc_data.pitch == 0)//åˆšå›ä¸­ä¸€æ®µæ—¶é—´ï¼Œç›®æ ‡é€Ÿåº¦ç½®ä¸º0
 		{
 			static uint64_t tick = 0;
 			
 			//Flow.TAR_ANGLE_PITCH = Position_Type_PID(&err_speed_x , &Pid_speed_x , (fp32)Flow.OF_DX2 , 0);
-			
+
 
 
 			Pid_speed_x.Target=Flow.TAR_SPEED_X;
 			
 			Pid_speed_x.Current=Flow.DX_2;
 
-//    /*µ±¹âÁ÷Ä£¿éÓÉÓÚ»·¾³ÒòËØÎŞ·¨Õı³£¶ÁÈ¡Êı¾İÊ±£¨¼´Ê¼ÖÕ±£³Ö²»±ä£©ÈÃout=0£¬Í£Ö¹pid¼ÆËã*/
+//    /*å½“å…‰æµæ¨¡å—ç”±äºç¯å¢ƒå› ç´ æ— æ³•æ­£å¸¸è¯»å–æ•°æ®æ—¶ï¼ˆå³å§‹ç»ˆä¿æŒä¸å˜ï¼‰è®©out=0ï¼Œåœæ­¢pidè®¡ç®—*/
       
 //			if((last_current_x[0]==last_current_x[49])&&(last_current_x[0]==last_current_x[25])&&(last_current_x[0]!=0))
 //			{
@@ -431,16 +423,16 @@ void calculate_position(void)
 			
 			
 			Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
-			//Pid_speed_x.Out=Pid_speed_x.Adjust();  //¼ÓÁËÖĞÖµÂË²¨ºóÀíÂÛÊä³öÓëÊµ¼ÊÊä³öÏà²î¹ı´ó
+			//Pid_speed_x.Out=Pid_speed_x.Adjust();  //åŠ äº†ä¸­å€¼æ»¤æ³¢åç†è®ºè¾“å‡ºä¸å®é™…è¾“å‡ºç›¸å·®è¿‡å¤§
 			Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out*xy_divisor;
-			
+
 //			Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out*1;
 			
 			if(Flow.DX_2 < CONTROL_SPEED && Flow.DX_2 > -CONTROL_SPEED)  //20->10   10->5
 			{
-				if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/4)//Ò»¶ÎÊ±¼ä±äÂı  
+				if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/4)//ä¸€æ®µæ—¶é—´å˜æ…¢  
 			 	{
-					Flow.DISTANCE_X = 0;//µ±Ç°Î»ÖÃ±ê¼ÇÄ¿±ê
+					Flow.DISTANCE_X = 0;//å½“å‰ä½ç½®æ ‡è®°ç›®æ ‡
 					Flow.TAR_POSITION_X = 0;
 					Flow.DIS_x_last=Flow.DIS_X;
 					last_rc_pitch = false;
@@ -452,7 +444,7 @@ void calculate_position(void)
 			else
 				tick = v->protocolLayer->getDriver()->getTimeStamp(); 
 		}
-		else//»ØÖĞÒ»¶ÎÊ±¼äºó£¬Ä¿±êËÙ¶ÈÎªÎ»ÖÃ»·¼ÆËã³öµÄËÙ¶È
+		else//å›ä¸­ä¸€æ®µæ—¶é—´åï¼Œç›®æ ‡é€Ÿåº¦ä¸ºä½ç½®ç¯è®¡ç®—å‡ºçš„é€Ÿåº¦
 		{
 //			if(rc_data.gear==0)
 //			{
@@ -465,16 +457,16 @@ void calculate_position(void)
 //				//Pid_speed_y.Target =0;
 //			}	
 
-			Pid_speed_x.Target=Flow.TAR_SPEED_X;//£¿£¿¸Ä
+			Pid_speed_x.Target=Flow.TAR_SPEED_X;//ï¼Ÿï¼Ÿæ”¹
 			
 			Pid_speed_x.Current=Flow.DX_2;
-			
+
 //			if(Pid_speed_x.Error>50)
 //			{
 //				Pid_speed_x.Kp=2;
 //			}
 			
-			/*µ±¹âÁ÷Ä£¿éÓÉÓÚ»·¾³ÒòËØÎŞ·¨Õı³£¶ÁÈ¡Êı¾İÊ±£¨¼´Ê¼ÖÕ±£³Ö²»±ä£©ÈÃout=0£¬Í£Ö¹pid¼ÆËã*/
+			/*å½“å…‰æµæ¨¡å—ç”±äºç¯å¢ƒå› ç´ æ— æ³•æ­£å¸¸è¯»å–æ•°æ®æ—¶ï¼ˆå³å§‹ç»ˆä¿æŒä¸å˜ï¼‰è®©out=0ï¼Œåœæ­¢pidè®¡ç®—*/
 
 //			if((last_current_x[0]==last_current_x[49])&&(last_current_x[0]==last_current_x[25])&&(last_current_x[0]!=0))
 //			{
@@ -506,8 +498,8 @@ void calculate_position(void)
 		
 			Pid_speed_y.Target=Flow.TAR_SPEED_Y;
 			tik=0;
-			//Flow.TAR_SPEED_Y=0;//µ÷ËÙ¶È»·Ê±×¢ÊÍ
-			
+			//Flow.TAR_SPEED_Y=0;//è°ƒé€Ÿåº¦ç¯æ—¶æ³¨é‡Š
+
 //			if(last_current_y-Flow.DY_2==0)
 //				{
 //			    Pid_speed_y .Current=Pid_speed_y.Target ;
@@ -518,10 +510,10 @@ void calculate_position(void)
 //		    }
 //		  last_current_y=Flow.DY_2;	
 
-			
+
 			Pid_speed_y.Current=Flow.DY_2;
 
-//			/*µ±¹âÁ÷Ä£¿éÓÉÓÚ»·¾³ÒòËØÎŞ·¨Õı³£¶ÁÈ¡Êı¾İÊ±£¨¼´Ê¼ÖÕ±£³Ö²»±ä£©ÈÃout=0£¬Í£Ö¹pid¼ÆËã*/
+//			/*å½“å…‰æµæ¨¡å—ç”±äºç¯å¢ƒå› ç´ æ— æ³•æ­£å¸¸è¯»å–æ•°æ®æ—¶ï¼ˆå³å§‹ç»ˆä¿æŒä¸å˜ï¼‰è®©out=0ï¼Œåœæ­¢pidè®¡ç®—*/
 //	  	if(last_current_y-Flow.DY_2==0)
 //  		{
 //		  	Pid_speed_y .Out=0 ;
@@ -570,7 +562,7 @@ void calculate_position(void)
 //				Flow.TAR_SPEED_Y = 0;
 //				//Pid_speed_y.Target =0;
 //			}			
-			Pid_speed_y.Target=Flow.TAR_SPEED_Y;//£¿£¿¸Ä
+			Pid_speed_y.Target=Flow.TAR_SPEED_Y;//ï¼Ÿï¼Ÿæ”¹
 			Pid_speed_y.Current=(fp32)Flow.DY_2;
 
 //			if((last_current_y[0]==last_current_y[49])&&(last_current_y[0]==last_current_y[25])&&(last_current_y[0]!=0))
@@ -583,7 +575,7 @@ void calculate_position(void)
 			Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
 			//Pid_speed_y.Out=Pid_speed_y.Adjust();
 			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
-//			//µ÷ËÙ¶È
+//			//è°ƒé€Ÿåº¦
 //				
 
 ////				if(rc_data.gear>=0)
@@ -615,7 +607,7 @@ void calculate_position(void)
 ////				}			
 //    
 
-////				//µ÷Î»ÖÃ
+////				//è°ƒä½ç½®
 ////				if(rc_data.gear>=0)
 ////				{
 ////					Flow.TAR_POSITION_Y = 0;
@@ -646,7 +638,7 @@ void calculate_position(void)
 
 
 //				Pid_speed_y.Current=(fp32)Flow.DY_2;
-//				Pid_speed_y.Target=Flow.TAR_SPEED_Y;//µ÷ËÙ¶È»·Ê±×¢ÊÍµô
+//				Pid_speed_y.Target=Flow.TAR_SPEED_Y;//è°ƒé€Ÿåº¦ç¯æ—¶æ³¨é‡Šæ‰
 ////				Pid_speed_y.Target=0;
 //				Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
 //				Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
@@ -656,7 +648,7 @@ void calculate_position(void)
 }
 
 
-//Í¨¹ıµÆÊÇ·ñÉÁË¸ÅĞ¶Ï´ËÊ±·É¿Ø´¦ÓÚonboard sdkÄ£Ê½»¹ÊÇÒ£¿ØÄ£Ê½
+//é€šè¿‡ç¯æ˜¯å¦é—ªçƒåˆ¤æ–­æ­¤æ—¶é£æ§å¤„äºonboard sdkæ¨¡å¼è¿˜æ˜¯é¥æ§æ¨¡å¼
 void control_mode()
 {
     
@@ -666,14 +658,14 @@ void control_mode()
 		}
 		else
 		{
-		    //ÅĞ¶Ï·É»úµÄ×´Ì¬£¬Ò»¶¨Òª×¢Òâ²»ÔÚsdkÄ£Ê½ÒªÊÍ·Å¿ØÖÆÈ¨£¬·ÀÖ¹×Ô¼ºĞ´µÄ¶«Î÷³öÎÊÌâ£¬ÓëN3·É¿ØÍ¨Ñ¶Ê§°Ü£¬Ã»ÊÍ·Å¿ØÖÆÈ¨»áµ¼ÖÂ·É»ú°´ÕÕÄã×îºó·¢µÄÖ¸ÁîÒ»Ö±Ö´ĞĞ£¬µ¼ÖÂºóÃæÆäËû²»¿ÉÃèÊöµÄÊÂÇé·¢Éú	
+		    //åˆ¤æ–­é£æœºçš„çŠ¶æ€ï¼Œä¸€å®šè¦æ³¨æ„ä¸åœ¨sdkæ¨¡å¼è¦é‡Šæ”¾æ§åˆ¶æƒï¼Œé˜²æ­¢è‡ªå·±å†™çš„ä¸œè¥¿å‡ºé—®é¢˜ï¼Œä¸N3é£æ§é€šè®¯å¤±è´¥ï¼Œæ²¡é‡Šæ”¾æ§åˆ¶æƒä¼šå¯¼è‡´é£æœºæŒ‰ç…§ä½ æœ€åå‘çš„æŒ‡ä»¤ä¸€ç›´æ‰§è¡Œï¼Œå¯¼è‡´åé¢å…¶ä»–ä¸å¯æè¿°çš„äº‹æƒ…å‘ç”Ÿ	
 			  v->releaseCtrlAuthority();             
 				led_on;	
 		}
 }
 
 
-void blink(void)//Ö¸Ê¾µÆÉÁË¸ÈÎÎñ
+void blink(void)//æŒ‡ç¤ºç¯é—ªçƒä»»åŠ¡
 {
 		static uint64_t tick = 0;	
 		static uint8_t toggle = 0;
@@ -702,8 +694,7 @@ void blink(void)//Ö¸Ê¾µÆÉÁË¸ÈÎÎñ
 				tick = v->protocolLayer->getDriver()->getTimeStamp();	
 				}
 		}
-		
 
-		
+
 }
 #endif
