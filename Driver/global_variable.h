@@ -69,36 +69,36 @@ typedef struct{
 }_Task_flag;
 typedef struct _Flow             
 {
-	bool     DETERMINED;   //光流目标高度确定标志位，当动油门后且确定目标高度时为真
-	uint8_t  OF_QUALITY;
-	uint8_t  SUM;
-	uint8_t  OF_STATE; 
-	int16_t  OF_DX;//XY轴像素移动速率
-	int16_t  OF_DY;
-	int16_t  OF_DX2;//XY轴厘米移动速率
-	int16_t  OF_DY2;
-	int16_t  OF_DX2FIX;//XY轴厘米移动速率修正值
-	int16_t  OF_DY2FIX;
-    uint16_t OF_ALT;//高度
-	uint16_t OF_ALT2;//融合后的高度		//OF_前缀为当前位置信息，2后缀为融合后
-	uint16_t HISTORY_OF_ALT[HISTORY_DATA_LENGTH];
-	uint16_t TAR_ALT;
-	int16_t  ALT_RATE_OF_CHANGE;  //最近两次测距（测高）差，即高度变化
-	float DISTANCE_X0;
-	float DISTANCE_Y0;
-	float DISTANCE_X;    //修正速度*时间获得的水平位移，单位是cm
-	float DISTANCE_Y;
-	float DIS_x_last;    //X、Y轴的速度积分值（单纯积分，仅供参考，单位厘米，-32768~+32767 循环），上次值
-	float DIS_y_last;
-	float DIS_X;        //X、Y轴的速度积分值（单纯积分，仅供参考，单位厘米，-32768~+32767 循环）
-	float DIS_Y;
-	float TAR_POSITION_X;         //定点目标，为零
-	float TAR_POSITION_Y;         //定点目标，为零
-	float TAR_SPEED_X;
-	float TAR_SPEED_Y;
-	float TAR_SPEED_Z;            //输出给飞控的油门
-	float TAR_ANGLE_PITCH;        //输出给飞控
-	float TAR_ANGLE_ROLL;         //输出给飞控
+	bool     DETERMINED;                                      	//光流目标高度确定标志位，当动油门后且确定目标高度时为真
+	uint8_t  OF_QUALITY;	
+	uint8_t  SUM;	
+	uint8_t  OF_STATE; 	
+	int16_t  OF_DX;                                           	//XY轴像素移动速率
+	int16_t  OF_DY;	
+	int16_t  OF_DX2;                                          	//XY轴厘米移动速率
+	int16_t  OF_DY2;	
+	int16_t  OF_DX2FIX;                                       	//XY轴厘米移动速率修正值
+	int16_t  OF_DY2FIX;	
+	uint16_t OF_ALT;										  	//高度
+	uint16_t OF_ALT2;								    	  	//融合后的高度		//OF_前缀为当前位置信息，2后缀为融合后
+	uint16_t HISTORY_OF_ALT[HISTORY_DATA_LENGTH];	
+	uint16_t TAR_ALT;	                                        //目标高度
+	int16_t  ALT_RATE_OF_CHANGE;  							  	//最近两次测距（测高）差，即高度变化
+	float DISTANCE_X0;	
+	float DISTANCE_Y0;	
+	float DISTANCE_X;    									  	//修正速度*时间获得的水平x方向位移，单位是cm
+	float DISTANCE_Y;	                                        //修正速度*时间获得的水平y方向位移，单位是cm
+	float DIS_x_last;   									  	//X、Y轴的速度积分值（单纯积分，仅供参考，单位厘米，-32768~+32767 循环），上次值
+	float DIS_y_last;	
+	float DIS_X;       										  	//X、Y轴的速度积分值（单纯积分，仅供参考，单位厘米，-32768~+32767 循环）
+	float DIS_Y;	
+	float TAR_POSITION_X;       							  	//定点目标，为零
+	float TAR_POSITION_Y;        							  	//定点目标，为零
+	float TAR_SPEED_X;	
+	float TAR_SPEED_Y;	
+	float TAR_SPEED_Z;            							  	//输出给飞控的油门
+	float TAR_ANGLE_PITCH;        							  	//输出给飞控
+	float TAR_ANGLE_ROLL;         							  	//输出给飞控
 	
 	
 	
@@ -115,7 +115,7 @@ typedef struct _Flow
 	
 	int8_t QUALITY;
 	int16_t INTEG_Y;
-	int32_t ALT;  //距离信息
+	int32_t ALT;  //高度信息
 	int32_t HISTORY_ALT[20];
 	
 	float V_fusion_x=0;

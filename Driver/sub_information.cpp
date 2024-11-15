@@ -48,9 +48,9 @@ void Sub_50HZ_Information_Task(void)
 	  {
 		  if(!run_once)
 		  {
-			  a3height_offset = altitude_fusioned;
-			  flow_height_offset = Flow.ALT;
-			  run_once = true;
+			a3height_offset = altitude_fusioned;
+			flow_height_offset = Flow.ALT;
+			run_once = true;
 		  }
 	  }
 
@@ -97,8 +97,8 @@ void Sub_100HZ_Information_Task(void)
 	  static bool init_flag  = false;
 	  if (init_flag == false)
 		{
-			 init_ready = Sub_100HZ_Information_Init();
-			 init_flag  = true;
+			init_ready = Sub_100HZ_Information_Init();
+			init_flag  = true;
 			delay_nms(500);
 		}
 		quaternion         =  v->subscribe->getValue<Telemetry::TOPIC_QUATERNION>();	          //飞行器四元数
@@ -175,8 +175,8 @@ void Sub_1000HZ_Information_Task(void)
 	
 	  if (init_flag == false)
 		{
-			 init_ready = Sub_1000HZ_Information_Init();
-			 init_flag  = true;
+			init_ready = Sub_1000HZ_Information_Init();
+			init_flag  = true;
 		}
 	
 	  if (init_ready != false)
@@ -192,26 +192,26 @@ static bool Sub_50HZ_Information_Init()
 {
 		if (v->getFwVersion() != Version::M100_31)
 		{	
-				// Telemetry: Subscribe freq 50 Hz
-				pkgIndex                             = 0;
-				int                  freq            = 50;
-				Telemetry::TopicName topicList50Hz[] = {
-					Telemetry::TOPIC_RC ,Telemetry::TOPIC_HEIGHT_FUSION ,Telemetry::TOPIC_ALTITUDE_BAROMETER , 
-					Telemetry::TOPIC_ALTITUDE_FUSIONED,Telemetry::TOPIC_STATUS_FLIGHT,
-					Telemetry::TOPIC_CONTROL_DEVICE,Telemetry::TOPIC_QUATERNION,
-					Telemetry::TOPIC_ACCELERATION_BODY
-				};
+			// Telemetry: Subscribe freq 50 Hz
+			pkgIndex                             = 0;
+			int                  freq            = 50;
+			Telemetry::TopicName topicList50Hz[] = {
+				Telemetry::TOPIC_RC ,Telemetry::TOPIC_HEIGHT_FUSION ,Telemetry::TOPIC_ALTITUDE_BAROMETER , 
+				Telemetry::TOPIC_ALTITUDE_FUSIONED,Telemetry::TOPIC_STATUS_FLIGHT,
+				Telemetry::TOPIC_CONTROL_DEVICE,Telemetry::TOPIC_QUATERNION,
+				Telemetry::TOPIC_ACCELERATION_BODY
+			};
 //				
-				int  numTopic        = sizeof(topicList50Hz) / sizeof(topicList50Hz[0]);
-				bool enableTimestamp = false;
+			int  numTopic        = sizeof(topicList50Hz) / sizeof(topicList50Hz[0]);
+			bool enableTimestamp = false;
 
-				bool pkgStatus = v->subscribe->initPackageFromTopicList(
-					pkgIndex, numTopic, topicList50Hz, enableTimestamp, freq);
-				if (!(pkgStatus))
-				{
-					return pkgStatus;
-				}			
-				v->subscribe->startPackage(pkgIndex);	
+			bool pkgStatus = v->subscribe->initPackageFromTopicList(
+				pkgIndex, numTopic, topicList50Hz, enableTimestamp, freq);
+			if (!(pkgStatus))
+			{
+				return pkgStatus;
+			}			
+			v->subscribe->startPackage(pkgIndex);	
 		}
 
 }
@@ -220,21 +220,21 @@ static bool Sub_100HZ_Information_Init()
 {
 		if (v->getFwVersion() != Version::M100_31)
 		{	
-				// Telemetry: Subscribe freq 100 Hz
-				pkgIndex                             = 1;
-				int                  freq            = 100;
-				Telemetry::TopicName topicList100Hz[] = {Telemetry::TOPIC_QUATERNION,
-				Telemetry::TOPIC_ACCELERATION_BODY};			
-				int  numTopic        = sizeof(topicList100Hz) / sizeof(topicList100Hz[0]);
-				bool enableTimestamp = false;
+			// Telemetry: Subscribe freq 100 Hz
+			pkgIndex                             = 1;
+			int                  freq            = 100;
+			Telemetry::TopicName topicList100Hz[] = {Telemetry::TOPIC_QUATERNION,
+			Telemetry::TOPIC_ACCELERATION_BODY};			
+			int  numTopic        = sizeof(topicList100Hz) / sizeof(topicList100Hz[0]);
+			bool enableTimestamp = false;
 
-				bool pkgStatus = v->subscribe->initPackageFromTopicList(
-					pkgIndex, numTopic, topicList100Hz, enableTimestamp, freq);
-				if (!(pkgStatus))
-				{
-					return pkgStatus;
-				}			
-				v->subscribe->startPackage(pkgIndex);	
+			bool pkgStatus = v->subscribe->initPackageFromTopicList(
+				pkgIndex, numTopic, topicList100Hz, enableTimestamp, freq);
+			if (!(pkgStatus))
+			{
+				return pkgStatus;
+			}			
+			v->subscribe->startPackage(pkgIndex);	
 		}
 
 }
@@ -244,20 +244,20 @@ static bool Sub_1000HZ_Information_Init()
 {
 		if (v->getFwVersion() != Version::M100_31)
 		{	
-				// Telemetry: Subscribe to flight status and mode at freq 10 Hz
-				pkgIndex                             = 0;
-				int                  freq            = 10;
-				Telemetry::TopicName topicList1000Hz[] = {
-					 Telemetry::TOPIC_STATUS_FLIGHT , Telemetry::TOPIC_CONTROL_DEVICE
-				};
-				int  numTopic        = sizeof(topicList1000Hz) / sizeof(topicList1000Hz[0]);
-				bool enableTimestamp = false;
+			// Telemetry: Subscribe to flight status and mode at freq 10 Hz
+			pkgIndex                             = 0;
+			int                  freq            = 10;
+			Telemetry::TopicName topicList1000Hz[] = {
+					Telemetry::TOPIC_STATUS_FLIGHT , Telemetry::TOPIC_CONTROL_DEVICE
+			};
+			int  numTopic        = sizeof(topicList1000Hz) / sizeof(topicList1000Hz[0]);
+			bool enableTimestamp = false;
 
-				bool pkgStatus = v->subscribe->initPackageFromTopicList(
-					pkgIndex1, numTopic, topicList1000Hz, enableTimestamp, freq);
-				if (!(pkgStatus))
-				{
-				    return pkgStatus;
-				}			
+			bool pkgStatus = v->subscribe->initPackageFromTopicList(
+				pkgIndex1, numTopic, topicList1000Hz, enableTimestamp, freq);
+			if (!(pkgStatus))
+			{
+				return pkgStatus;
+			}			
 		}	
 }

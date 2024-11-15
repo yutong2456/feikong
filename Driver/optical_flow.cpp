@@ -516,14 +516,16 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 	}
 
 }
-
+/*保存历史50次的数据，新数据放在数组第一位*/
 void input(int16_t New_Data_x,int16_t New_Data_y)
-{
+{   
+	//将历史数据向后移动1位
 	for(int i=49;i>0;i--)
 	{
 		last_current_x[i]=last_current_x[i-1];
 		last_current_y[i]=last_current_y[i-1];
 	}
+	//将新数据放入数组第一位
 	last_current_x[0]=New_Data_x;
 	last_current_y[0]=New_Data_y;
 }
