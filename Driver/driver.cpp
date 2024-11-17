@@ -8,6 +8,7 @@
 #include "global_variable.h"
 #include "main.h"
 #include "stm32f4xx_iwdg.h"
+#include "VofaMonitor.h"
 
 static void Nvic_Init();
 static void IWDG_Init();
@@ -89,7 +90,14 @@ void Loop_Task(void)
         oplog.Send();
     #elif USE_UPPERMONITOR
         Sent_Contorl(USART6);
+    #elif USE_VOFAMONITOR
+        VofaMonitor::sendData(4,Flow.ALT,        //当前高度
+                                Flow.TAR_ALT,    //目标高度
+                                Flow.DISTANCE_X, //当前X方向位移
+                                Flow.DISTANCE_Y  //当前Y方向位移
+                                );
     #endif
+
         tick[4] = v->protocolLayer->getDriver()->getTimeStamp();
     }
 

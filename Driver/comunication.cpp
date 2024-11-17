@@ -81,7 +81,6 @@ static void Usart3_Gpio_Config(void)
 
 		GPIO_PinAFConfig(GPIOB, GPIO_PinSource10, GPIO_AF_USART3); // tx
 		GPIO_PinAFConfig(GPIOB, GPIO_PinSource11, GPIO_AF_USART3); // rx
-
 	
 }
 static void Usart6_Gpio_Config(void)
@@ -168,8 +167,7 @@ static void Usart6_Config(void)
 		USART_InitStructure.USART_WordLength = USART_WordLength_8b;
 		USART_InitStructure.USART_StopBits   = USART_StopBits_1;
 		USART_InitStructure.USART_Parity     = USART_Parity_No;
-		USART_InitStructure.USART_HardwareFlowControl =
-			USART_HardwareFlowControl_None;
+		USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None;
 		USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;
 
 		USART_Init(USART6, &USART_InitStructure);
@@ -181,9 +179,9 @@ static void Usart6_Config(void)
 }
 void UsartConfig()
 {
-		Uart4_Config();
-		Usart3_Config();
-		Usart6_Config();
+		Uart4_Config();   //单片机与N3飞控
+		Usart3_Config();  
+		Usart6_Config();  //调试
 }
 
 
@@ -220,70 +218,144 @@ void UART4_IRQHandler(void)
 #ifdef __cplusplus
 }
 #endif //__cplusplus
-void DMA1_Enable(DMA_Stream_TypeDef *DMA_Streamx,u16 ndtr)
+/**
+ * @brief  启用DMA1流。
+ * 
+ * 此函数禁用指定的DMA流，等待其禁用，设置要传输的数据项数，清除传输完成标志，启用传输完成中断，然后重新启用DMA流。
+ * 
+ * @param  DMA_Streamx: 指向要配置的DMA流的指针。
+ * @param  ndtr: 要传输的数据项数。
+ * 
+ * @note   此函数假定DMA流为DMA1_Stream1。如果使用不同的流，需要相应地修改函数。
+ */
+void DMA1_Enable(DMA_Stream_TypeDef *DMA_Streamx, u16 ndtr)
 {
- 
+	// 禁用DMA流
 	DMA_Cmd(DMA_Streamx, DISABLE);                     
 	
-	while (DMA_GetCmdStatus(DMA_Streamx) != DISABLE){}	
+	// 等待DMA流禁用
+	while (DMA_GetCmdStatus(DMA_Streamx) != DISABLE){}    
 		
-	DMA_SetCurrDataCounter(DMA_Streamx,ndtr);         
+	// 设置要传输的数据项数
+	DMA_SetCurrDataCounter(DMA_Streamx, ndtr);         
  
-	 
-	DMA_ClearFlag(DMA1_Stream1 , DMA_FLAG_TCIF1);
-	DMA_ITConfig(DMA1_Stream1 , DMA_IT_TC , ENABLE);
+	// 清除传输完成标志
+	DMA_ClearFlag(DMA1_Stream1, DMA_FLAG_TCIF1);
+	// 启用传输完成中断
+	DMA_ITConfig(DMA1_Stream1, DMA_IT_TC, ENABLE);
+	// 启用DMA流
 	DMA_Cmd(DMA_Streamx, ENABLE);                     
-}	
+}    
+/**
+ * @brief 配置具有指定参数的DMA流。
+ * 
+ * 此函数初始化并配置DMA流以进行内存到外设的数据传输。它设置DMA通道、外设基地址、内存基地址、数据方向、缓冲区大小、增量模式、数据大小、传输模式、优先级、FIFO模式、FIFO阈值和突发配置。
+ * 
+ * @param DMA_Streamx: 指向要配置的DMA流的指针。
+ * @param chx: 要使用的DMA通道。
+ * @param par: 外设基地址。
+ * @param mar: 内存基地址。
+ * @param ndtr: 要传输的数据项数。
+ * 
+ * @note 此函数假定在调用此函数之前DMA时钟已启用且DMA流已禁用。
+ * 
+ * @retval 无
+ */
 static void DMA_Config(DMA_Stream_TypeDef *DMA_Streamx,u32 chx,u32 par,u32 mar,u16 ndtr)
 {
 	DMA_InitTypeDef DMA_InitStructure;
 	
-	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_DMA1,ENABLE);
+	// 启用DMA1时钟
+	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_DMA1, ENABLE);
 
-    DMA_DeInit(DMA_Streamx);
+	// 复位DMA流
+	DMA_DeInit(DMA_Streamx);
 	
-	while (DMA_GetCmdStatus(DMA_Streamx) != DISABLE){}	
+	// 等待DMA流禁用
+	while (DMA_GetCmdStatus(DMA_Streamx) != DISABLE){}    
 
-	DMA_InitStructure.DMA_Channel            = chx;  
+	// 配置DMA通道
+	DMA_InitStructure.DMA_Channel = chx;  
+	// 设置外设基地址
 	DMA_InitStructure.DMA_PeripheralBaseAddr = par;
-	DMA_InitStructure.DMA_Memory0BaseAddr    = mar;
-	DMA_InitStructure.DMA_DIR                = DMA_DIR_MemoryToPeripheral;
-	DMA_InitStructure.DMA_BufferSize         = ndtr;
-	DMA_InitStructure.DMA_PeripheralInc      = DMA_PeripheralInc_Disable;
-	DMA_InitStructure.DMA_MemoryInc          = DMA_MemoryInc_Enable;
+	// 设置内存基地址
+	DMA_InitStructure.DMA_Memory0BaseAddr = mar;
+	// 设置数据传输方向为内存到外设
+	DMA_InitStructure.DMA_DIR = DMA_DIR_MemoryToPeripheral;
+	// 设置要传输的数据项数
+	DMA_InitStructure.DMA_BufferSize = ndtr;
+	// 禁用外设地址增量模式
+	DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;
+	// 启用内存地址增量模式
+	DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable;
+	// 设置外设数据宽度为字节
 	DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_Byte;
-	DMA_InitStructure.DMA_MemoryDataSize     = DMA_MemoryDataSize_Byte;
-	DMA_InitStructure.DMA_Mode               = DMA_Mode_Normal; 
-	DMA_InitStructure.DMA_Priority           = DMA_Priority_Medium;
-	DMA_InitStructure.DMA_FIFOMode           = DMA_FIFOMode_Disable;         
-	DMA_InitStructure.DMA_FIFOThreshold      = DMA_FIFOThreshold_Full;
-	DMA_InitStructure.DMA_MemoryBurst        = DMA_MemoryBurst_Single;
-	DMA_InitStructure.DMA_PeripheralBurst    = DMA_PeripheralBurst_Single;
+	// 设置内存数据宽度为字节
+	DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_Byte;
+	// 设置DMA模式为普通模式
+	DMA_InitStructure.DMA_Mode = DMA_Mode_Normal; 
+	// 设置DMA优先级为中等
+	DMA_InitStructure.DMA_Priority = DMA_Priority_Medium;
+	// 禁用FIFO模式
+	DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Disable;         
+	// 设置FIFO阈值为满
+	DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_Full;
+	// 设置内存突发传输为单次传输
+	DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_Single;
+	// 设置外设突发传输为单次传输
+	DMA_InitStructure.DMA_PeripheralBurst = DMA_PeripheralBurst_Single;
+	
+	// 初始化DMA流
 	DMA_Init(DMA_Streamx, &DMA_InitStructure);
-		
-	DMA1_Enable(DMA_Streamx,RxBufSize);
+	
+	// 启用DMA流
+	DMA1_Enable(DMA_Streamx, RxBufSize);
 }
 
 
 
+
+/**
+ * @brief 通过UART6发送字节数组，阻塞阻塞式发送。
+ *
+ * 此函数从缓冲区发送指定数量的字节数据，通过UART6发送。
+ * 它在发送每个字节之前等待传输完成标志位。
+ *
+ * @param buf 指向包含要发送的数据的缓冲区的指针。
+ * @param len 要从缓冲区发送的字节数。
+ * @return 实际发送的字节数。
+ *
+ * @note 如果缓冲区指针为空，函数返回0。
+ */
 uint32_t Uart6_Transmit(uint8_t* buf, uint16_t len)
 {
-	char* p = (char*)buf;
+    // 将传入的缓冲区指针转换为字符指针
+    char* p = (char*)buf;
 
-	if (NULL == buf)
-	{
-		return 0;
-	}
+    // 如果缓冲区指针为空，返回0
+    if (NULL == buf)
+    {
+        return 0;
+    }
 
-	int sent_byte_count = 0;
-	while (len--)
-	{
-		while (USART_GetFlagStatus(USART6, USART_FLAG_TC) == RESET)
-		;
-		USART_SendData(USART3, *p++);
-		++sent_byte_count;
-	}
-	return sent_byte_count;
+    // 记录已发送的字节数
+    int sent_byte_count = 0;
+
+    // 循环发送缓冲区中的每一个字节
+    while (len--)
+    {
+        // 等待直到USART6的传输完成标志位被置位
+        while (USART_GetFlagStatus(USART6, USART_FLAG_TC) == RESET);
+
+        // 通过USART6发送当前字节
+        USART_SendData(USART6, *p++);
+        
+        // 递增已发送字节计数
+        ++sent_byte_count;
+    }
+
+    // 返回实际发送的字节数
+    return sent_byte_count;
 }
 void OpenLogInit()
 {

@@ -108,8 +108,11 @@ extern bool Fixed_point_flag;
 extern uint8_t ready_flag;        //通过云台图传发送到云台手，飞机是否就绪
 extern uint8_t remind_bullet_flag;  //通过云台图传发送给云台手，是否需要补弹提示
 
-#define USE_UPPERMONITOR    1
-
+/* 配置一些可选操作 */
+#define USE_UPPERMONITOR    0
 #define USE_OPENLOG         0
+#define USE_VOFAMONITOR    1
+
+
 
 #endif // MAIN_H

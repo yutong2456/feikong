@@ -903,6 +903,11 @@
               <FileType>8</FileType>
               <FilePath>..\Driver\aerial_iwdg.cpp</FilePath>
             </File>
+            <File>
+              <FileName>Aerial_config.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Aerial_config.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -932,6 +937,16 @@
               <FileName>srml_std_lib.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>..\..\..\..\..\RobotLab\srml_std_lib.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>VofaMonitor.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\..\..\RobotLab\VofaMonitor.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>VofaMonitor.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\..\..\RobotLab\VofaMonitor.h</FilePath>
             </File>
           </Files>
         </Group>

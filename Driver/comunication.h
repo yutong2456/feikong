@@ -4,6 +4,7 @@
 #include "openlog.h"
 extern void UsartConfig();
 extern void OpenLogInit();
+uint32_t Uart6_Transmit(uint8_t* buf, uint16_t len);
 extern openlog_c<16> oplog;
 
 #endif

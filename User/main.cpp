@@ -43,7 +43,7 @@
 
 #include "main.h"
 #include "UpperMonitor.h"
-
+#include "VofaMonitor.h"
 /*-----------------------DJI_LIB VARIABLE-----------------------------*/
 
 using namespace DJI::OSDK;
