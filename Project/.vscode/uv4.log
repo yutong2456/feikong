@@ -2,5 +2,22 @@
 *** Warning: You are compiling one or more files of source type C++ and have selected 'use MicroLIB'. MicroLIB does not support C++!
   
 Build target 'DJI_LIB'
-".\Objects\osdk_stm32.axf" - 0 Error(s), 0 Warning(s).
-Build Time Elapsed:  00:00:03
+compiling driver.cpp...
+..\Driver\driver.cpp(91): error:  #29: expected an expression
+      #elif USE_UPPERMONITOR
+..\Driver\driver.cpp: 0 warnings, 1 error
+compiling UpperMonitor.cpp...
+..\..\..\..\..\RobotLab\UpperMonitor.cpp(31): error:  #29: expected an expression
+  #if USE_UPPERMONITOR
+..\..\..\..\..\RobotLab\UpperMonitor.cpp: 0 warnings, 1 error
+compiling comunication.cpp...
+..\Driver\comunication.cpp(147): error:  #29: expected an expression
+  		#elif USE_UPPERMONITOR
+..\Driver\comunication.cpp: 0 warnings, 1 error
+compiling Receive.cpp...
+..\User\Receive.cpp(211): error:  #29: expected an expression
+  	  #elif USE_UPPERMONITOR
+..\User\Receive.cpp: 0 warnings, 1 error
+".\Objects\osdk_stm32.axf" - 4 Error(s), 0 Warning(s).
+Target not created.
+Build Time Elapsed:  00:00:07

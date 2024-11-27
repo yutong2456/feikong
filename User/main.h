@@ -109,7 +109,7 @@ extern uint8_t ready_flag;        //通过云台图传发送到云台手，飞�
 extern uint8_t remind_bullet_flag;  //通过云台图传发送给云台手，是否需要补弹提示
 
 /* 配置一些可选操作 */
-#define USE_UPPERMONITOR    0
+#define USE_UPPERMONITOR   0
 #define USE_OPENLOG         0
 #define USE_VOFAMONITOR    1
 
