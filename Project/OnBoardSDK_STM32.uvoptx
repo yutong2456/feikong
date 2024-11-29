@@ -190,6 +190,16 @@
           <WinNumber>1</WinNumber>
           <ItemText>Pid_speed_x</ItemText>
         </Ww>
+        <Ww>
+          <count>7</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>Pid_position_z</ItemText>
+        </Ww>
+        <Ww>
+          <count>8</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>\\osdk_stm32\../Driver/control.cpp\Pid_position_y.I_Term</ItemText>
+        </Ww>
       </WatchWindow1>
       <WatchWindow2>
         <Ww>

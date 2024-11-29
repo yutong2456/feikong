@@ -94,17 +94,17 @@ void Loop_Task(void)
 #if 0
         VofaMonitor::sendData(  Flow.ALT,        //当前高度
                                 Flow.TAR_ALT,    //目标高度 
-                                Flow.DISTANCE_X, //当前X方向位移
-                                Flow.DISTANCE_Y  //当前Y方向位移
+                                Flow.TAR_ALT+1, //当前X方向位移
+                                Flow.TAR_ALT-1  //当前Y方向位移
                                 );
-#elif 1                                
+#elif 0                               
                 VofaMonitor::sendData( Pid_speed_x.Out,     //速度环输出
                                 Flow.DISTANCE_X, //当前
                                 Flow.DX_2 ,      //当前速度
                                 Pid_position_x.Out  //目标速度
                                 );
 #elif 0
-                VofaMonitor::sendData( 0,        //目标
+                VofaMonitor::sendData( Pid_speed_y.Out,        //目标
                                 Flow.DISTANCE_Y, //当前
                                 Flow.DY_2 ,      //当前速度
                                 Pid_position_y.Out  //目标速度

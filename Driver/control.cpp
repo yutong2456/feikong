@@ -19,23 +19,23 @@ float position_x_d= 0   ; //0;//0.000002;//0.015*0.001*0.7;
 float position_x_imax=0 ; //5;
 float position_x_outmax=12 ;     //25 ;       //15;  //20;                                13.5->15  ->10 ->14
 
-float speed_x_p=0.3 ;         //0.11   ;    //0.16;//0.3;//0.12;//0.15//0.3                      ->0.16->0.14->0.13
+float speed_x_p=0.14 ;         //0.11   ;    //0.16;//0.3;//0.12;//0.15//0.3                      ->0.16->0.14->0.13
 float speed_x_i=  80;      //40;                                                  ->40  ->50  ->
 float speed_x_d=   0;      //0;//0.022*0.001;//0.000032;//0.000045;//0;           
 float speed_x_imax=  1.5;     //1;                                                ->1   ->1.5 ->
 float speed_x_outmax= 5 ;        //4;    //6;                                                 ->3   ->5   ->
 
 //posi p = 3;i = 0.0004(speed p = 0.12;d = 0)
-float position_y_p=1.8;//1.65;//1.0*0.7;//3;//1;
+float position_y_p=3;//1.65;//1.0*0.7;//3;//1;
 float position_y_i=0;//0.85;//1.2*0.7;//0.0004;//速度p=0.12d=0的情况//0;
 float position_y_d=0;//0.015*0.001*0.7;
 float position_y_imax=0;
-float position_y_outmax=17;
+float position_y_outmax=12;
 
-float speed_y_p=0.12;//0.22;//0.3;//0.12;//0.15
-float speed_y_i=50;
+float speed_y_p=0.14;//0.22;//0.3;//0.12;//0.15
+float speed_y_i=80;
 float speed_y_d=0;//0.0000001;//0.032*0.001;//0.000032;//0.000045;//0;//上位机调参出来此处要乘0.001！
-float speed_y_imax=2;
+float speed_y_imax=1.5;
 float speed_y_outmax=5;
 
 float position_z_p=0.03;
