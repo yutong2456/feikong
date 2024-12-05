@@ -38,7 +38,7 @@ float fe1;
 float beta_01;
 float beta_02;
 float beta_03;
-float eso_max;     //扰动补偿最值
+float eso_max;      //扰动补偿最值
 float u_max;		//输出最值，根据a3飞控大飞机一般给到10，小飞机给到5
 float k_angle;
 float angle;

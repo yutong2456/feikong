@@ -313,7 +313,8 @@ void calculate_position(void)
 		{				
 			adrc_position_z->ADRC_Control(Flow.TAR_ALT,Flow.ALT,(float)2024,control_dt,0);
 			Flow.TAR_SPEED_Z=adrc_position_z->u; 
-		}else
+		}
+		else
 		{
 			Flow.TAR_SPEED_Z=0;
 		}

@@ -32,6 +32,7 @@ float Fhan_Data::Constrain_Float(float amt, float low, float high){
   return ((amt)<(low)?(low):((amt)>(high)?(high):(amt)));
 }
 
+/* 符号函数 */
 int16_t Fhan_Data::Sign_ADRC(float Input)
 {
     int16_t output=0;
@@ -136,7 +137,8 @@ void Nolinear_Conbination_ADRC(Fhan_Data *fhan_Input)
   //                -this->r*Sign_ADRC(a)*(1-Fsg_ADRC(a,d));//得到最速微分加速度跟踪量
 }
 */
-//״̬�����ɣ��������з��������
+
+/* 非线性组合 */
 void Fhan_Data::Nolinear_Conbination_ADRC()          
 {
    KpTerm = this->beta_1*Fal_ADRC(this->e1,this->alpha1,this->zeta);
@@ -159,13 +161,6 @@ void Fhan_Data::ADRC_Control(float expect_ADRC,float feedback,float _speed,float
   h = dt;
   h = std_lib::constrain(h, 0.015f,0.03f);
     /*自抗扰控制器第1步*/
-    /********
-        **
-        **
-        **
-        **
-        **
-     ********/
       /*****
       安排过度过程，输入为期望给定，
       由TD跟踪微分器得到：
@@ -174,13 +169,6 @@ void Fhan_Data::ADRC_Control(float expect_ADRC,float feedback,float _speed,float
       Fhan_ADRC(expect_ADRC);
 
    /*自抗扰控制器第2步*/
-    /********
-            *
-            *
-       ****
-     *
-     *
-     ********/
     /************系统输出值为反馈量，状态反馈，ESO扩张状态观测器的输入*********/
       this->y=feedback;
     
@@ -202,13 +190,7 @@ void Fhan_Data::ADRC_Control(float expect_ADRC,float feedback,float _speed,float
         z1 = Flow.ALT;
       }
    /*自抗扰控制器第3步*/
-    /********
-           **
-         **
-       **
-         **
-           **
-     ********/
+
       /********状态误差反馈率***/
       this->e0 += this->e1*this->h;
       this->e1 = this->x1-this->y;
