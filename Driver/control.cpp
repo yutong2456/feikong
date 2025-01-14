@@ -122,7 +122,6 @@ void DecomposeAngle(double alpha, double delta, double* xangle, double* yangle)
 //onboard sdk 发送控制飞机位置指令
 void control_task()
 {    
-	  
 	  static uint64_t tick             = 0;
 	  static fp32     target_angle_yaw = 0.0f;
 	  double xangle;
@@ -228,8 +227,7 @@ void control_task()
 				//v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , -Flow.TAR_ANGLE_PITCH + xangle, rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
 				v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
 				Fixed_point_flag=0;
-			}
-			      
+			}  
 	    	else
 			{
 			   //v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , -Flow.TAR_ANGLE_PITCH + xangle, rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
@@ -294,7 +292,6 @@ void calculate_position(void)
 	  static uint8_t  frequency_50HZ = 0;
 	  static bool altitude_mutation_flag = false;  //高度突变标志位
 	  
-	  
 	  input(Flow.DX_2,Flow.DY_2);
 	  //sdk模式，遥控不在中间的时候，需要置相关标志位，关掉对应轴向的位置控制，回中时，使用光流数据进行刹车  
 	  if (rc_data.pitch!= 0)
@@ -302,7 +299,6 @@ void calculate_position(void)
 		
 	  if (rc_data.roll != 0)
 		last_rc_roll_y  = true;	
-
 
 	  /*在处于定位模式下时 Flow.DETERMINED == true 说明已经确定激光目标高度  
 	    此时飞行过程中，有可能经过一些不平的地方或者小车从下面经过或者飞机偏航（激光不在飞机正中间），导致激光数据突变，
@@ -340,8 +336,6 @@ void calculate_position(void)
             tick = v->protocolLayer->getDriver()->getTimeStamp();
 		}
 		    	 	
-		
-
 		//高度位置&水平位置环采用50HZ执行频率，水平位置的速度环使用100HZ
 		frequency_50HZ++;
 		if (frequency_50HZ == 2)

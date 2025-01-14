@@ -69,6 +69,7 @@ void Sub_50HZ_Information_Task(void)
 		accel_body.x=(fabs(accel_body.x)<0.15)?0:100*accel_body.x;  //死区控制 统一单位 cm/s^2
 		accel_body.y=(fabs(accel_body.y)<0.15)?0:100*accel_body.y;
 		
+		//将机架的四元数转化为欧拉角
 		yaw   = toEulerAngle((static_cast<void*>(&quaternion))).z / DEG2RAD;
   		pitch = toEulerAngle((static_cast<void*>(&quaternion))).x / DEG2RAD;
 	 	roll  = toEulerAngle((static_cast<void*>(&quaternion))).y / DEG2RAD;
@@ -195,7 +196,8 @@ static bool Sub_50HZ_Information_Init()
 			// Telemetry: Subscribe freq 50 Hz
 			pkgIndex                             = 0;
 			int                  freq            = 50;
-			Telemetry::TopicName topicList50Hz[] = {
+			Telemetry::TopicName topicList50Hz[] = 
+			{
 				Telemetry::TOPIC_RC ,Telemetry::TOPIC_HEIGHT_FUSION ,Telemetry::TOPIC_ALTITUDE_BAROMETER , 
 				Telemetry::TOPIC_ALTITUDE_FUSIONED,Telemetry::TOPIC_STATUS_FLIGHT,
 				Telemetry::TOPIC_CONTROL_DEVICE,Telemetry::TOPIC_QUATERNION,

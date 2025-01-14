@@ -97,7 +97,7 @@ void Loop_Task(void)
                                 Flow.TAR_ALT+1, //当前X方向位移
                                 Flow.TAR_ALT-1  //当前Y方向位移
                                 );
-#elif 0                               
+#elif 1                               
                 VofaMonitor::sendData( Pid_speed_x.Out,     //速度环输出
                                 Flow.DISTANCE_X, //当前
                                 Flow.DX_2 ,      //当前速度
