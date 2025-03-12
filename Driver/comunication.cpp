@@ -1,7 +1,9 @@
 #include "comunication.h"
 #include "main.h"
+#include "VofaMonitor.h"
 
 
+VofaMonitor& vofa=VofaMonitor::getInstance();
 openlog_c<16> oplog;
 bool isACKProcessed    = false;
 bool ackReceivedByUser = false;
@@ -155,28 +157,117 @@ static void Usart3_Config(void)
 			;
 }
 
-//串口六用于调试
+static uint8_t Usart6_DMA_Txbuf[512];
+/*
+ * USART6 is used for receiving commands from PC and
+ * printing debug information to PC
+ */
 static void Usart6_Config(void)
 {
-		Usart6_Gpio_Config();
+	/* Usart6_Gpio_Config */
+    GPIO_InitTypeDef GPIO_InitStructure;
 
-		USART_InitTypeDef USART_InitStructure;
-		RCC_APB2PeriphClockCmd(RCC_APB2Periph_USART6, ENABLE);
+	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOC, ENABLE);
 
-		USART_InitStructure.USART_BaudRate   = 460800;
-		USART_InitStructure.USART_WordLength = USART_WordLength_8b;
-		USART_InitStructure.USART_StopBits   = USART_StopBits_1;
-		USART_InitStructure.USART_Parity     = USART_Parity_No;
-		USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None;
-		USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;
+	GPIO_InitStructure.GPIO_Pin   = GPIO_Pin_6 | GPIO_Pin_7;
+	GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_AF;
+	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;
+	GPIO_InitStructure.GPIO_PuPd  = GPIO_PuPd_UP;
+	GPIO_Init(GPIOC, &GPIO_InitStructure);
 
-		USART_Init(USART6, &USART_InitStructure);
-		USART_ITConfig(USART6, USART_IT_RXNE, ENABLE);//接收中断
+	GPIO_PinAFConfig(GPIOC, GPIO_PinSource6, GPIO_AF_USART6); // tx
+	GPIO_PinAFConfig(GPIOC, GPIO_PinSource7, GPIO_AF_USART6); // rx
 
-		USART_Cmd(USART6, ENABLE);
-		while (USART_GetFlagStatus(USART6, USART_FLAG_TXE) != SET)
-			;
+/* 串口配置 */
+	USART_InitTypeDef USART_InitStructure;
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_USART6, ENABLE);
+
+	USART_InitStructure.USART_BaudRate   = 460800;
+	USART_InitStructure.USART_WordLength = USART_WordLength_8b;
+	USART_InitStructure.USART_StopBits   = USART_StopBits_1;
+	USART_InitStructure.USART_Parity     = USART_Parity_No;
+	USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None;
+	USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;
+
+	USART_Init(USART6, &USART_InitStructure);
+	USART_ITConfig(USART6, USART_IT_RXNE, DISABLE);//接收中断
+    
+	USART_Cmd(USART6, ENABLE);
+	
+	while (USART_GetFlagStatus(USART6, USART_FLAG_TXE) != SET);
+
+	USART_DMACmd(USART6, USART_DMAReq_Tx, ENABLE);  //使能串口6的DMA发送
+	/* DMA配置 */
+	 DMA_InitTypeDef   DMA_InitStructure;
+	 DMA_DeInit(DMA2_Stream6);
+	 DMA_InitStructure.DMA_Channel            = DMA_Channel_5;
+	 /* 配置转运源 (源起始地址,数据宽度，是否自增)*/
+	 DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)&USART6->DR;      //外设起始地址
+	 DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_Byte;//数据宽度为1字节
+	 DMA_InitStructure.DMA_PeripheralInc      = DMA_PeripheralInc_Disable;  //外设寄存器地址不自增
+	 /* 配置转运目标 (目标起始地址,数据宽度，是否自增)*/
+	 DMA_InitStructure.DMA_Memory0BaseAddr    = (uint32_t)Usart6_DMA_Txbuf;                //目标起始地址，发送时动态设置
+	 DMA_InitStructure.DMA_MemoryDataSize     = DMA_MemoryDataSize_Byte;    //每次接收一个字节到存储器
+	 DMA_InitStructure.DMA_MemoryInc          = DMA_MemoryInc_Enable;       //存储器(缓冲数组)地址递增
+	 /* 配置转运方向，DataCouter，结束转运后是否重新开始*/
+	 DMA_InitStructure.DMA_DIR                = DMA_DIR_MemoryToPeripheral; //传输方向 
+	 DMA_InitStructure.DMA_BufferSize         = 0;                    //发送时动态设置(bug，不能置零)
+	 DMA_InitStructure.DMA_Mode               = DMA_Mode_Normal;         //
+
+
+	
+	 /* 配置优先级，是否使用FIFO */
+	 DMA_InitStructure.DMA_Priority           = DMA_Priority_Low;
+	 DMA_InitStructure.DMA_FIFOMode           = DMA_FIFOMode_Disable;
+	 DMA_InitStructure.DMA_FIFOThreshold      = DMA_FIFOThreshold_Full;
+	 DMA_InitStructure.DMA_MemoryBurst        = DMA_MemoryBurst_Single;
+	 DMA_InitStructure.DMA_PeripheralBurst    = DMA_PeripheralBurst_Single;
+     DMA_Init(DMA2_Stream6 , &DMA_InitStructure);
+     
+	 NVIC_InitTypeDef NVIC_InitStructure;
+	 NVIC_InitStructure.NVIC_IRQChannel = DMA2_Stream6_IRQn;
+	 NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
+	 NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 3;
+	 NVIC_InitStructure.NVIC_IRQChannelSubPriority = 1;
+	 NVIC_Init(&NVIC_InitStructure);
+	 
+	 DMA_ITConfig(DMA2_Stream6, DMA_IT_TC, ENABLE);    
+
 }
+//串口6的DMA发送完成中断
+extern "C" void DMA2_Stream6_IRQHandler(void)
+{
+    if(DMA_GetFlagStatus(DMA2_Stream6,DMA_FLAG_TCIF6)!= RESET)
+    {
+        DMA_ClearFlag(DMA2_Stream6,DMA_FLAG_TCIF6); //清除DMA2_Steam7传输完成标志
+    }
+}
+/**
+ * @brief 使用串口6+DMA发送数据，非阻塞式发送。
+ * 
+ * @param  buffer  发送数据缓冲区
+ * @param  len     发送数据长度
+ * @return uint8_t 
+ */
+uint8_t Uart6_DMA_Send(uint8_t *buffer,uint16_t len)
+{
+	//发送函数 此时不用配置DMA TC中断
+	if (DMA_GetCurrDataCounter(DMA2_Stream6))// 检查DMA发送通道内是否还有数据
+	{
+		return 0;
+	}
+	if(buffer) 
+	{
+		memcpy((uint8_t *)Usart6_DMA_Txbuf, buffer,(len > 512 ? 512 : len));
+	}
+	
+	//DMA发送数据 设置发送长度 开启DMA
+	DMA_Cmd(DMA2_Stream6, DISABLE);  // 关闭DMA发送
+	DMA_SetCurrDataCounter(DMA2_Stream6, len);// 设置发送长度
+	DMA_Cmd(DMA2_Stream6, ENABLE);  // 启动DMA发送
+}
+
 void UsartConfig()
 {
 		Uart4_Config();   //单片机与N3飞控
@@ -313,8 +404,6 @@ static void DMA_Config(DMA_Stream_TypeDef *DMA_Streamx,u32 chx,u32 par,u32 mar,u
 }
 
 
-
-
 /**
  * @brief 通过UART6发送字节数组，阻塞阻塞式发送。
  *
@@ -373,3 +462,11 @@ void OpenLogInit()
 	oplog.Send();
 	oplog.record("P_X_Cur,P_X_Tar,P_Y_Cur,P_Y_Tar,P_Z_Cur,P_Z_Tar,S_X_Cur,S_Y_Cur");
 }
+
+
+
+void VofaMonitorInit(void)
+{
+    vofa.registerSendCallback([](const uint8_t* buf, uint16_t len) -> void {  Uart6_DMA_Send(const_cast<uint8_t*>(buf), len);});
+}
+

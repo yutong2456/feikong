@@ -9,6 +9,7 @@
 #include "main.h"
 #include "stm32f4xx_iwdg.h"
 #include "VofaMonitor.h"
+#include "comunication.h"
 
 static void Nvic_Init();
 static void IWDG_Init();
@@ -23,9 +24,10 @@ void Underlying_initialization()
     Led_Gpio_Config();
     Optical_Usart_Init();
     UsartConfig();
-
+    
     pid_config();
-
+    
+    
     data_fusion_x.parameter_config(0, 1, 0.01, 50);
     data_fusion_y.parameter_config(0, 1, 0.01, 50);
     data_fusion_z.parameter_config(0, 1, 0.5, 0.5);
@@ -47,15 +49,14 @@ void Underlying_initialization()
     #if USE_OPENLOG
     OpenLogInit();
     #endif
+    VofaMonitorInit(); 
     //	IWDG_Init();
 
-    //	iwdg_init();
 }
 
 void Loop_Task(void)
 {
     static uint64_t tick[8] = { 0 };
-
     if (v->protocolLayer->getDriver()->getTimeStamp() - tick[0] >= 5) // 200HZ 控制指令频率需要高点，不然出现飞机迟钝现象
     {
         control_task();
@@ -90,26 +91,39 @@ void Loop_Task(void)
         oplog.Send();
     #elif USE_UPPERMONITOR
         Sent_Contorl(USART6);
-    #elif USE_VOFAMONITOR
-#if 0
-        VofaMonitor::sendData(  Flow.ALT,        //当前高度
-                                Flow.TAR_ALT,    //目标高度 
-                                Flow.TAR_ALT+1, //当前X方向位移
-                                Flow.TAR_ALT-1  //当前Y方向位移
-                                );
-#elif 0                               
-                VofaMonitor::sendData( Pid_speed_x.Out,     //速度环输出
-                                Flow.DISTANCE_X, //当前
-                                Flow.DX_2 ,      //当前速度
-                                Pid_position_x.Out  //目标速度
-                                );
-#elif 1
-                VofaMonitor::sendData( Pid_speed_y.Out,        //目标
-                                Flow.DISTANCE_Y, //当前
-                                Flow.DY_2 ,      //当前速度
-                                Pid_position_y.Out  //目标速度
-                                );
-#endif                                                                
+    #elif USE_VOFAMONITOR  
+
+   /*------------------------------------------PID_X----------------------------------------------------------------*/                                            
+    // vofa.sendData(Pid_position_x.Current,
+    //             Pid_position_x.P_Term, 
+    //             Pid_position_x.I_Term,
+    //             Pid_position_x.Out, 
+    //             Pid_speed_x.Current,
+    //             Pid_speed_x.Target,
+    //             Pid_speed_x.Out
+   /*------------------------------------------PID_Y----------------------------------------------------------------*/  
+    // vofa.sendData(Pid_position_y.Current,
+    //     Pid_position_y.P_Term, 
+    //     Pid_position_y.I_Term,
+    //     Pid_position_y.Out, 
+    //     Pid_speed_y.Current,
+    //     Pid_speed_y.Target,
+    //     Pid_speed_y.Out
+   /*------------------------------------------PID_Z----------------------------------------------------------------*/  
+    vofa.sendData(Pid_position_z.Current,
+        Pid_position_z.P_Term, 
+        Pid_position_z.I_Term,
+        Pid_position_z.Out
+   /*------------------------------------------光流----------------------------------------------------------------*/  
+        // vofa.sendData(Flow.ALT,
+        //         Flow.DX_2,
+        //         Flow.DY_2,
+        //         Flow.DIS_X,
+        //         Flow.DIS_Y
+
+        
+    );
+
 
     #endif
 
