@@ -17,26 +17,26 @@ float position_x_p=1.3;    //2 ;         //2.4;    //2.5;//1.6;//1.0*0.7;//3;//1
 float position_x_i= 0 ;    //50;//0.8;//1.2*0.7;//0.0004;//0;
 float position_x_d= 0   ; //0;//0.000002;//0.015*0.001*0.7;
 float position_x_imax=0 ; //5;
-float position_x_outmax=12 ;     //25 ;       //15;  //20;                                13.5->15  ->10 ->14
+float position_x_outmax=10 ;     //25 ;       //15;  //20;                                13.5->15  ->10 ->14
 
-float speed_x_p=0.15;         //0.11   ;    //0.16;//0.3;//0.12;//0.15//0.3                      ->0.16->0.14->0.13
-float speed_x_i=  80;      //40;                                                  ->40  ->50  ->
+float speed_x_p=0.11;         //0.11   ;    //0.16;//0.3;//0.12;//0.15//0.3                      ->0.16->0.14->0.13
+float speed_x_i= 40;          //40;                                                  ->40  ->50  ->
 float speed_x_d=   0;      //0;//0.022*0.001;//0.000032;//0.000045;//0;           
 float speed_x_imax=  1.8;     //1;                                                ->1   ->1.5 ->
-float speed_x_outmax= 5 ;        //4;    //6;                                                 ->3   ->5   ->
+float speed_x_outmax= 2.5 ;        //4;    //6;                                                 ->3   ->5   ->
 
 //posi p = 3;i = 0.0004(speed p = 0.12;d = 0)
 float position_y_p=1.3;//1.65;//1.0*0.7;//3;//1;
 float position_y_i=0;//0.85;//1.2*0.7;//0.0004;//速度p=0.12d=0的情况//0;
 float position_y_d=0;//0.015*0.001*0.7;
 float position_y_imax=0;
-float position_y_outmax=12;
+float position_y_outmax=10;
 
-float speed_y_p=0.15;//0.22;//0.3;//0.12;//0.15
-float speed_y_i=80;
+float speed_y_p=0.11;//0.22;//0.3;//0.12;//0.15
+float speed_y_i=40;
 float speed_y_d=0;//0.0000001;//0.032*0.001;//0.000032;//0.000045;//0;//上位机调参出来此处要乘0.001！
-float speed_y_imax=1.5;
-float speed_y_outmax=5;
+float speed_y_imax=1.8;
+float speed_y_outmax=2.5;
 
 float position_z_p=0.03;
 float position_z_i=0;
@@ -142,7 +142,6 @@ void control_task()
 			/* 清除光流距离后将原点作为目标位置，实现定点 */
     		Flow.TAR_POSITION_X =Flow.TAR_POSITION_Y =0;
             
-			/* XY轴的速度积分值，是光流直接反馈回来的距离，但是好像不用 */
     		Flow.DIS_x_last=Flow.DIS_X;
     		Flow.DIS_y_last=Flow.DIS_Y;
             
@@ -184,7 +183,6 @@ void control_task()
 				Flow.TAR_ALT = Flow.ALT;
 				Flow.DETERMINED = true;
 
-				
 				z_divisor = 1;
 				CarPass = false;
 				xy_divisor = 1;
@@ -287,10 +285,10 @@ void autoflight(void)
 void calculate_position(void)
 {
       static bool     last_rc_pitch_x  = false; 	   //记录遥控的pitch拨杆(飞机x方向前进后退)是否拨动   
-	  static bool     last_rc_roll_y   = false;      //记录遥控的roll拨杆(飞机y左移右移)是否拨动  
-	  static uint64_t tick           = 0;          //时间戳
+	  static bool     last_rc_roll_y   = false;        //记录遥控的roll拨杆(飞机y左移右移)是否拨动  
+	  static uint64_t tick           = 0;              //时间戳
 	  static uint8_t  frequency_50HZ = 0;
-	  static bool altitude_mutation_flag = false;  //高度突变标志位
+	  static bool altitude_mutation_flag = false;      //高度突变标志位
 	  
 	  input(Flow.DX_2,Flow.DY_2);
 	  //sdk模式，遥控不在中间的时候，需要置相关标志位，关掉对应轴向的位置控制，回中时，使用光流数据进行刹车  
@@ -355,9 +353,11 @@ void calculate_position(void)
 			if (rc_data.throttle != 0)
 			{
 				
-				Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
-				Flow.DIS_x_last=Flow.DIS_X;
+				Flow.DISTANCE_X = Flow.DISTANCE_Y = 0; //清零水平方向的位移
+				
+				Flow.DIS_x_last=Flow.DIS_X;            
 				Flow.DIS_y_last=Flow.DIS_Y;
+				
 				xy_divisor = 1;
 				CarPass = false;
 			}
@@ -373,26 +373,28 @@ void calculate_position(void)
 			}					
 		}
 		
-
+ /*-------------------------------X方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为x位置环的输出，双环PID定点*/
 	     /*xy方向杆回中的时候，此时用光流的数据进行刹车并且悬停 ，
 		   先让飞机停下来，所以把目标速度设置为0，当飞机水平位置移动变慢时，
 		   确定一段时间内速度变慢。这时就可以把当前位置记为目标位置 */
 		if (last_rc_pitch_x == true && rc_data.pitch == 0)//刚回中一段时间，目标速度置为0
 		{
-			static uint64_t tick = 0;
+			static uint64_t tick = 0;  
 			
 			Pid_speed_x.Target=Flow.TAR_SPEED_X;
 			Pid_speed_x.Current=Flow.DX_2;
 			Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
+
 			//Pid_speed_x.Out=Pid_speed_x.Adjust();  //加了中值滤波后理论输出与实际输出相差过大
 			Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out*xy_divisor;
 			
 			if(Flow.DX_2 < CONTROL_SPEED && Flow.DX_2 > -CONTROL_SPEED)  //20->10   10->5
 			{
-				if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/4)//一段时间变慢  
+				if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/12)//变慢持续一段时间后，目标位置标记当前位置  
 			 	{
-					Flow.DISTANCE_X = 0;//当前位置标记目标
+					Flow.DISTANCE_X = 0;      //当前位置标记为目标，水平方向距离清零
 					Flow.TAR_POSITION_X = 0;
+
 					Flow.DIS_x_last=Flow.DIS_X;
 					last_rc_pitch_x = false;
 	
@@ -401,54 +403,56 @@ void calculate_position(void)
 				}
 			}
 			else
+			{
 				tick = v->protocolLayer->getDriver()->getTimeStamp(); 
+			}
+				
 		}
 		else//回中一段时间后，目标速度为位置环计算出的速度
 		{
 
-			Pid_speed_x.Target=Flow.TAR_SPEED_X;//？？改
+			Pid_speed_x.Target=Flow.TAR_SPEED_X;
 			Pid_speed_x.Current=Flow.DX_2;
 			Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
 			Flow.TAR_ANGLE_PITCH = Pid_speed_x.Out*xy_divisor;
 		}
-		
-		if (last_rc_roll_y == true && rc_data.roll == 0 )  
+
+ /*-------------------------------Y方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为Y位置环的输出，双环PID定点*/
+        if(last_rc_roll_y == true && rc_data.roll == 0 )  
 		{
 			static uint64_t tick = 0;
-			Pid_speed_y.Target=Flow.TAR_SPEED_Y;
-
 			tik=0;
 
+			Pid_speed_y.Target=Flow.TAR_SPEED_Y;
 			Pid_speed_y.Current=Flow.DY_2;
 			Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
-			//Pid_speed_y.Out=Pid_speed_y.Adjust();
 			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
-//			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*1;
 			if(Flow.DY_2 < CONTROL_SPEED && Flow.DY_2 > -CONTROL_SPEED)  //20->10  10->5
 			{
 			    if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/12)  
 				{
-					Flow.DISTANCE_Y = 0;
+					Flow.DISTANCE_Y = 0;//当前位置标记为目标，水平方向距离清零
 					Flow.TAR_POSITION_Y = 0;
 					Flow.DIS_y_last=Flow.DIS_Y;
 					last_rc_roll_y = false;
+
 					tick = v->protocolLayer->getDriver()->getTimeStamp();
 					Fixed_point_flag=1;
 				}
 			}
 			else
-				tick = v->protocolLayer->getDriver()->getTimeStamp();					
+			{
+				tick = v->protocolLayer->getDriver()->getTimeStamp();
+			}					
 		}
-		else
+		else  //双环PID定点
 		{		
-			Pid_speed_y.Target=Flow.TAR_SPEED_Y;//？？改
+			Pid_speed_y.Target=Flow.TAR_SPEED_Y;
 			Pid_speed_y.Current=(fp32)Flow.DY_2;
 
 			Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
 			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
-		}
-
-		
+		}		
 }
 
 

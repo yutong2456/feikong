@@ -49,7 +49,7 @@ typedef double fp64;
 #define ANGLE_MAX            15.0f          //光流飞行刹车以及定点悬停的最大角度为15度
 #define PI                   180
 #define RX_BUF_NUM           50u		
-#define CONTROL_SPEED        10
+#define CONTROL_SPEED        5
 
 typedef struct{
 	 unsigned char Loop_Task_1000HZ;

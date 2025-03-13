@@ -94,13 +94,11 @@ void Loop_Task(void)
     #elif USE_VOFAMONITOR  
 
    /*------------------------------------------PID_X----------------------------------------------------------------*/                                            
-    // vofa.sendData(Pid_position_x.Current,
-    //             Pid_position_x.P_Term, 
-    //             Pid_position_x.I_Term,
-    //             Pid_position_x.Out, 
-    //             Pid_speed_x.Current,
-    //             Pid_speed_x.Target,
-    //             Pid_speed_x.Out
+    vofa.sendData<float>((float)Pid_position_x.Current,
+                (float)Pid_position_x.Out, 
+                (float)Pid_speed_x.Current,
+                (float)Pid_speed_x.Target,
+                (float)Pid_speed_x.Out
    /*------------------------------------------PID_Y----------------------------------------------------------------*/  
     // vofa.sendData(Pid_position_y.Current,
     //     Pid_position_y.P_Term, 
@@ -110,16 +108,17 @@ void Loop_Task(void)
     //     Pid_speed_y.Target,
     //     Pid_speed_y.Out
    /*------------------------------------------PID_Z----------------------------------------------------------------*/  
-    vofa.sendData(Pid_position_z.Current,
-        Pid_position_z.P_Term, 
-        Pid_position_z.I_Term,
-        Pid_position_z.Out
+    //  vofa.sendData<float>((float)Pid_position_z.Current,
+    //      (float)Pid_position_z.Target,
+    //      (float)Pid_position_z.P_Term, 
+    //      (float)Pid_position_z.I_Term,
+    //      (float)Pid_position_z.Out
    /*------------------------------------------光流----------------------------------------------------------------*/  
-        // vofa.sendData(Flow.ALT,
-        //         Flow.DX_2,
-        //         Flow.DY_2,
-        //         Flow.DIS_X,
-        //         Flow.DIS_Y
+//        vofa.sendData<float>((float)Flow.ALT,
+//                (float)Flow.DX_2,
+//                (float)Flow.DY_2,
+//                (float)Flow.DIS_X,
+//                (float)Flow.DIS_Y
 
         
     );
