@@ -97,22 +97,18 @@ void Loop_Task(void)
     vofa.sendData<float>((float)Pid_position_x.Current,
                 (float)Pid_position_x.Out, 
                 (float)Pid_speed_x.Current,
-                (float)Pid_speed_x.Target,
-                (float)Pid_speed_x.Out
+                (float)Pid_speed_x.Out,
    /*------------------------------------------PID_Y----------------------------------------------------------------*/  
-    // vofa.sendData(Pid_position_y.Current,
-    //     Pid_position_y.P_Term, 
-    //     Pid_position_y.I_Term,
-    //     Pid_position_y.Out, 
-    //     Pid_speed_y.Current,
-    //     Pid_speed_y.Target,
-    //     Pid_speed_y.Out
+    // vofa.sendData(
+        (float)Pid_position_y.Current,
+        (float)Pid_position_y.Out, 
+        (float)Pid_speed_y.Current,
+        (float)Pid_speed_y.Out,
    /*------------------------------------------PID_Z----------------------------------------------------------------*/  
-    //  vofa.sendData<float>((float)Pid_position_z.Current,
-    //      (float)Pid_position_z.Target,
-    //      (float)Pid_position_z.P_Term, 
-    //      (float)Pid_position_z.I_Term,
-    //      (float)Pid_position_z.Out
+    // vofa.sendData<float>(
+         (float)Pid_position_z.Current,
+         (float)Pid_position_z.Target,
+         (float)Pid_position_z.Out
    /*------------------------------------------光流----------------------------------------------------------------*/  
 //        vofa.sendData<float>((float)Flow.ALT,
 //                (float)Flow.DX_2,

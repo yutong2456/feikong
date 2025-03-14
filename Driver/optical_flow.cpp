@@ -11,8 +11,8 @@ static uint8_t rx_data[RX_BUF_NUM];
 #define v32 0
 #define v4 1
 
-
 MeanFilter<5> height_filter;
+
 
 void Optical_Usart_Init(void)
 {
@@ -500,16 +500,17 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 		static uint8_t length = 0;
 		//限制范围在0~5米
 		if((((data[10]<<24)|(data[9]<<16)|(data[8]<<8)|data[7])<500)&&(((data[10]<<24)|(data[9]<<16)|(data[8]<<8)|data[7])>0))
-		Flow.ALT=uint32_t ((data[10]<<24)|(data[9]<<16)|(data[8]<<8)|data[7]); 
+		Flow.ALT=(uint32_t) ((data[10]<<24)|(data[9]<<16)|(data[8]<<8)|data[7]); 
 		num=5;
 		Flow.HISTORY_ALT[length] = Flow.ALT;
 	    length ++;
 		if (length == HISTORY_DATA_LENGTH)
 				length = 0;
-		Flow.ALT_RATE_OF_CHANGE = abs(Flow.ALT	- Flow.HISTORY_ALT[length]);	
+		Flow.ALT_RATE_OF_CHANGE = abs(Flow.ALT	- Flow.HISTORY_ALT[length]);
 
 		Flow.ALT = height_filter.f(Flow.ALT);
-
+		
+        
 								
 	}
 			
@@ -547,7 +548,7 @@ extern "C" void USART1_IRQHandler(void)
 			buff_length = RX_BUF_NUM - DMA_GetCurrDataCounter(DMA2_Stream5);
 			optical_data_analysis(rx_data , buff_length-1);
 
-			DMA_SetCurrDataCounter(DMA2_Stream5 , 80);
+			DMA_SetCurrDataCounter(DMA2_Stream5 , 50);
 			DMA_Cmd(DMA2_Stream5 , ENABLE);
         	USART_ReceiveData(USART1);			
 		}	

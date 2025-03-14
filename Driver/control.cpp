@@ -47,7 +47,7 @@ float position_z_outmax=1;
 bool is_pitch_roll_0 = false;
 
 float 	z_divisor=1;    //z方向第三方测距模块置信度,当底下有车经过时，光流反馈高度会突变，此时将置信度降低 
-float 	xy_divisor=1;   //xy方向置信度 
+float 	xy_divisor=1;   //xy方向置信度              
 
 int8_t control_flag;
 int8_t one_flag;
@@ -81,7 +81,7 @@ void pid_config()
 	if(tick==false)
 	{
 		tick=true;
-		Pid_position_x.getMicroTick_regist(pid_gettick);
+		Pid_position_x.getMicroTick_regist(pid_gettick);  //传回1us的系统时间，但是注册的却是返回1ms的系统时间
 		Pid_position_y.getMicroTick_regist(pid_gettick);
 		Pid_position_z.getMicroTick_regist(pid_gettick);
 		Pid_speed_x.getMicroTick_regist(pid_gettick);
@@ -118,16 +118,16 @@ void DecomposeAngle(double alpha, double delta, double* xangle, double* yangle)
 {
 	*yangle = -2*asin(sin(delta*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
 	*xangle = 2*asin(sin((90.0 - delta)*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
- } 
+} 
 //onboard sdk 发送控制飞机位置指令
 void control_task()
 {    
-	  static uint64_t tick             = 0;
-	  static fp32     target_angle_yaw = 0.0f;
+	  static uint64_t tick             = 0;     //用于获取动油门的时间戳
+	  static fp32    target_angle_yaw = 0.0f;
 	  double xangle;
 	  double yangle;
        
-        /* 用遥控摇杆开启或者关闭onboard sdk模式	  
+/*--------------------------------- 用遥控摇杆开启或者关闭onboard sdk模式------------------------------------------------------	  
 		注意要夺回控制权或者放弃控制权  方便飞机出问题可以用遥控器退出开发者模式  将光流距离清除 */
         if (rc_data.gear <= SDK_MODE && sdk_mode == false)
     	{
@@ -139,7 +139,7 @@ void control_task()
             /* 进入开发者模式后将光流距离清除(光流距离是通过光流速度积分得到的，这一步相当于以当前位置为XY方向的原点) */
     		Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
 
-			/* 清除光流距离后将原点作为目标位置，实现定点 */
+			/* 清除光流距离后以当前位置为原点，实现定点 */
     		Flow.TAR_POSITION_X =Flow.TAR_POSITION_Y =0;
             
     		Flow.DIS_x_last=Flow.DIS_X;
@@ -175,14 +175,14 @@ void control_task()
 			Flow.DETERMINED = false;
     	}
     	else //不动油门时确定测距模块高度为目标高度
-    	{
+    	{    
     		/* 动油门回中一段时间后(CONTROL_TIMEOUT300ms)再记下目标高度，先让飞机垂直方向上的速度降低，不然立马确认高度反应可能有点剧烈 */
     		if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT && Flow.DETERMINED == false)                                                                                                                                                 
     	    {   
 				/* 确定目标高度 */
 				Flow.TAR_ALT = Flow.ALT;
 				Flow.DETERMINED = true;
-
+                                                                                     
 				z_divisor = 1;
 				CarPass = false;
 				xy_divisor = 1;
@@ -195,11 +195,11 @@ void control_task()
 									 &xangle, //解算粗来的xy补偿角度
 									 &yangle); 
 		
-	    /*控制无人机位置 可以看下控制位置以及高度的API，可以根据自己的需求去修改API，
-		不动方向摇杆的时候，水平位置使用光流数据进行闭环控制，不动油门的时候，用激光或者超声波进行垂直方向的速度控制*/	
-		if ((rc_data.pitch != 0 || rc_data.roll != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
+
+/*------------------------------ 调用姿态环API控制无人机位置，可以看下控制位置以及高度的API，可以根据自己的需求去修改API------------------------------
+		不动水平方向摇杆的时候，水平位置使用光流数据进行PID控制，不动油门的时候，用激光或者超声波进行垂直方向的速度控制 */	
+		if ((rc_data.pitch != 0 || rc_data.roll != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)//俯仰或横滚不为0的飞行状态
 		{
-		    //俯仰或横滚不为0的飞行状态
 			is_pitch_roll_0 = false;
 			Fixed_point_flag=0;
 	     	if (rc_data.throttle != 0)
@@ -209,16 +209,15 @@ void control_task()
 			}	
 			else 
 			{
-				// v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
+				//v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
 				v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE  , -rc_data.pitch/REMOTE_TO_ANGLE ,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);	    					 				 
 			}		
 	         
 				
 		}
-		else if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
-		{
-		    //俯仰和横滚为0的飞行状态	
-		    //注意光流最终输出的角度要限制好幅度	包括api其他的角度控制。
+		else if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)//水平杆量为0 的飞行状态
+		{	
+		    //注意光流最终输出的角度要限制好幅度,包括api其他的角度控制。
 			is_pitch_roll_0 = true;
 			if (rc_data.throttle != 0)
 			{
@@ -284,8 +283,8 @@ void autoflight(void)
 }
 void calculate_position(void)
 {
-      static bool     last_rc_pitch_x  = false; 	   //记录遥控的pitch拨杆(飞机x方向前进后退)是否拨动   
-	  static bool     last_rc_roll_y   = false;        //记录遥控的roll拨杆(飞机y左移右移)是否拨动  
+      static bool     last_rc_pitch_x  = false; 	   //记录遥控的pitch拨杆是否拨动   
+	  static bool     last_rc_roll_y   = false;        //记录遥控的roll拨杆是否拨动  
 	  static uint64_t tick           = 0;              //时间戳
 	  static uint8_t  frequency_50HZ = 0;
 	  static bool altitude_mutation_flag = false;      //高度突变标志位
@@ -298,6 +297,7 @@ void calculate_position(void)
 	  if (rc_data.roll != 0)
 		last_rc_roll_y  = true;	
 
+      /*----------------------------------------------高度异常检测--------------------------------------------------------*/
 	  /*在处于定位模式下时 Flow.DETERMINED == true 说明已经确定激光目标高度  
 	    此时飞行过程中，有可能经过一些不平的地方或者小车从下面经过或者飞机偏航（激光不在飞机正中间），导致激光数据突变，
 		如果变化超过一定范围（10cm），削弱激光修正高度的比例,不然飞机高度容易不稳定(激光修正的比例系数不能为0，室内气压定高不好)*/
@@ -315,6 +315,7 @@ void calculate_position(void)
 			xy_divisor = 0;
 			CarPass = true;
 		}
+
 
 		/*较长时间下方有车子移动，或者经常在不平的地面飞行，那么飞机因为激光修正的削弱，短时间不会出现掉高现象，
 		当垂直的速度稳定一段时间，重新确定当前激光高度为目标高度，并且加大激光修正 ，
@@ -334,9 +335,10 @@ void calculate_position(void)
             tick = v->protocolLayer->getDriver()->getTimeStamp();
 		}
 		    	 	
-		//高度位置&水平位置环采用50HZ执行频率，水平位置的速度环使用100HZ
+
+/*--------------------------------------------------水平位置环+高度环------------------------------------------------------*/
 		frequency_50HZ++;
-		if (frequency_50HZ == 2)
+		if (frequency_50HZ == 2)//高度位置&水平位置环采用50HZ执行频率，水平位置的速度环使用100HZ
 		{
 			frequency_50HZ = 0;
 
@@ -381,17 +383,18 @@ void calculate_position(void)
 		{
 			static uint64_t tick = 0;  
 			
-			Pid_speed_x.Target=Flow.TAR_SPEED_X;
+			Pid_speed_x.Target=0;           //这里是不是要改成0？ 改!
 			Pid_speed_x.Current=Flow.DX_2;
 			Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
-
+            
 			//Pid_speed_x.Out=Pid_speed_x.Adjust();  //加了中值滤波后理论输出与实际输出相差过大
 			Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out*xy_divisor;
 			
 			if(Flow.DX_2 < CONTROL_SPEED && Flow.DX_2 > -CONTROL_SPEED)  //20->10   10->5
 			{
-				if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/12)//变慢持续一段时间后，目标位置标记当前位置  
+				if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/12)//变慢持续一段时间后，当前位置标记为目标位置
 			 	{
+					/* 刹车后清零光流距离 */
 					Flow.DISTANCE_X = 0;      //当前位置标记为目标，水平方向距离清零
 					Flow.TAR_POSITION_X = 0;
 
@@ -408,7 +411,7 @@ void calculate_position(void)
 			}
 				
 		}
-		else//回中一段时间后，目标速度为位置环计算出的速度
+		else//双环PID定点
 		{
 
 			Pid_speed_x.Target=Flow.TAR_SPEED_X;
@@ -418,12 +421,12 @@ void calculate_position(void)
 		}
 
  /*-------------------------------Y方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为Y位置环的输出，双环PID定点*/
-        if(last_rc_roll_y == true && rc_data.roll == 0 )  
+        if(last_rc_roll_y == true && rc_data.roll == 0 )  //速度环刹车
 		{
 			static uint64_t tick = 0;
 			tik=0;
 
-			Pid_speed_y.Target=Flow.TAR_SPEED_Y;
+			Pid_speed_y.Target=0;           //这里是不是要改成0？
 			Pid_speed_y.Current=Flow.DY_2;
 			Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
 			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;

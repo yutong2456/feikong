@@ -39,7 +39,7 @@ typedef double fp64;
     }
 		
 #define HISTORY_DATA_LENGTH  20   //测距（测高）数组长度
-#define RC_DEAD              1000
+#define RC_DEAD              1000        //1000->500
 #define SDK_MODE             0          //遥控使用的是SBUS，控制SDK模式的杆子打到SDK模式数值是0，用其他遥控的要自己看下自己的遥控数据
 #define REMOTE_MODE          0              //与上面同理，遥控模式是0
 #define CONTROL_TIMEOUT      300            
@@ -73,6 +73,7 @@ typedef struct _Flow
 	bool     DETERMINED;                                      	//光流目标高度确定标志位，当动油门后且确定目标高度时为真
 	uint8_t  OF_QUALITY;	
 	uint8_t  SUM;	
+	/* 没用到的 */
 	uint8_t  OF_STATE; 	
 	int16_t  OF_DX;                                           	//XY轴像素移动速率
 	int16_t  OF_DY;	
@@ -83,16 +84,21 @@ typedef struct _Flow
 	uint16_t OF_ALT;										  	//高度
 	uint16_t OF_ALT2;								    	  	//融合后的高度		//OF_前缀为当前位置信息，2后缀为融合后
 	uint16_t HISTORY_OF_ALT[HISTORY_DATA_LENGTH];	
+    
+
+
 	uint16_t TAR_ALT;	                                        //目标高度
 	int16_t  ALT_RATE_OF_CHANGE;  							  	//最近两次测距（测高）差，即高度变化
 	float DISTANCE_X0;	
 	float DISTANCE_Y0;	
 	float DISTANCE_X;    									  	//修正速度*时间获得的水平x方向位移，单位是cm
 	float DISTANCE_Y;	                                        //修正速度*时间获得的水平y方向位移，单位是cm
+	
 	float DIS_x_last;   									  	//X、Y轴的速度积分值（单纯积分，仅供参考，单位厘米，-32768~+32767 循环），上次值
 	float DIS_y_last;	
 	float DIS_X;       										  	//X、Y轴的速度积分值（单纯积分，仅供参考，单位厘米，-32768~+32767 循环）
 	float DIS_Y;	
+	
 	float TAR_POSITION_X;       							  	//定点目标，为零
 	float TAR_POSITION_Y;        							  	//定点目标，为零
 	float TAR_SPEED_X;	
