@@ -142,8 +142,6 @@ void control_task()
 			/* 清除光流距离后以当前位置为原点，实现定点 */
     		Flow.TAR_POSITION_X =Flow.TAR_POSITION_Y =0;
             
-    		Flow.DIS_x_last=Flow.DIS_X;
-    		Flow.DIS_y_last=Flow.DIS_Y;
             
 			/* 这个divisor到底是啥!!!!为什么不写注释(🤔😡😡😡😡) */
     		xy_divisor = 1;
@@ -296,25 +294,26 @@ void calculate_position(void)
 		
 	  if (rc_data.roll != 0)
 		last_rc_roll_y  = true;	
-
+      
+	  //debug先注释掉,防止参数不好导致的高度变化影响水平PID
       /*----------------------------------------------高度异常检测--------------------------------------------------------*/
 	  /*在处于定位模式下时 Flow.DETERMINED == true 说明已经确定激光目标高度  
 	    此时飞行过程中，有可能经过一些不平的地方或者小车从下面经过或者飞机偏航（激光不在飞机正中间），导致激光数据突变，
 		如果变化超过一定范围（10cm），削弱激光修正高度的比例,不然飞机高度容易不稳定(激光修正的比例系数不能为0，室内气压定高不好)*/
-		if ((Flow.ALT_RATE_OF_CHANGE >= 10) && altitude_mutation_flag == false && Flow.DETERMINED == true)
-		{
-		    altitude_mutation_flag = true;	
-			z_divisor=0.01;                   //将激光反馈高度数据的置信度降低
-//			/*水平位置也确定时，高度变化过大应该是底下有车子经过，削弱光流的权重，防止跟着底下的车子跑了*/
-//			if(rc_data.pitch==0||rc_data.roll == 0)
-//				xy_divisor = 0;
-		}
-
-		if ((Flow.ALT_RATE_OF_CHANGE >= 10) && (rc_data.pitch==0||rc_data.roll == 0) && Flow.DETERMINED == true)
-		{
-			xy_divisor = 0;
-			CarPass = true;
-		}
+// 		if ((Flow.ALT_RATE_OF_CHANGE >= 10) && altitude_mutation_flag == false && Flow.DETERMINED == true)
+// 		{
+// 		    altitude_mutation_flag = true;	
+// 			z_divisor=0.01;                   //将激光反馈高度数据的置信度降低
+// //			/*水平位置也确定时，高度变化过大应该是底下有车子经过，削弱光流的权重，防止跟着底下的车子跑了*/
+// //			if(rc_data.pitch==0||rc_data.roll == 0)
+// //				xy_divisor = 0;
+// 		}
+       
+// 		if ((Flow.ALT_RATE_OF_CHANGE >= 10) && (rc_data.pitch==0||rc_data.roll == 0) && Flow.DETERMINED == true)
+// 		{
+// 			xy_divisor = 0;
+// 			CarPass = true;
+// 		}
 
 
 		/*较长时间下方有车子移动，或者经常在不平的地面飞行，那么飞机因为激光修正的削弱，短时间不会出现掉高现象，
@@ -351,23 +350,19 @@ void calculate_position(void)
 			Flow.TAR_SPEED_X=Pid_position_x.Adjust();
 			Flow.TAR_SPEED_Y=Pid_position_y.Adjust();
             
+			//debug，先删掉这段
 			/* 改变高度的时候，可以把光流的参数改小点，等高度确定再恢复，因为飞机高度变化，会引起光流数据变化 */
-			if (rc_data.throttle != 0)
-			{
+			// if (rc_data.throttle != 0)
+			// {
+			// 	Flow.DISTANCE_X = Flow.DISTANCE_Y = 0; //清零水平方向的位移
 				
-				Flow.DISTANCE_X = Flow.DISTANCE_Y = 0; //清零水平方向的位移
-				
-				Flow.DIS_x_last=Flow.DIS_X;            
-				Flow.DIS_y_last=Flow.DIS_Y;
-				
-				xy_divisor = 1;
-				CarPass = false;
-			}
+			// 	xy_divisor = 1;
+			// 	CarPass = false;
+			// }
 
 			/* 油门回中并且目标高度确定，用PID输出控制飞机的垂直方向速度，防止飞机掉高严重 */
 			if (rc_data.throttle == 0 && Flow.DETERMINED == 1)
 			{
-				
 				Pid_position_z.Current=Flow.ALT;
 				Pid_position_z.Target=Flow.TAR_ALT;
 				Flow.TAR_SPEED_Z=Pid_position_z.Adjust(); 
@@ -382,7 +377,7 @@ void calculate_position(void)
 		if (last_rc_pitch_x == true && rc_data.pitch == 0)//刚回中一段时间，目标速度置为0
 		{
 			static uint64_t tick = 0;  
-			
+
 			Pid_speed_x.Target=0;           //这里是不是要改成0？ 改!
 			Pid_speed_x.Current=Flow.DX_2;
 			Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
@@ -418,6 +413,8 @@ void calculate_position(void)
 			Pid_speed_x.Current=Flow.DX_2;
 			Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
 			Flow.TAR_ANGLE_PITCH = Pid_speed_x.Out*xy_divisor;
+
+			
 		}
 
  /*-------------------------------Y方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为Y位置环的输出，双环PID定点*/
@@ -430,6 +427,7 @@ void calculate_position(void)
 			Pid_speed_y.Current=Flow.DY_2;
 			Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
 			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
+
 			if(Flow.DY_2 < CONTROL_SPEED && Flow.DY_2 > -CONTROL_SPEED)  //20->10  10->5
 			{
 			    if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/12)  
@@ -455,6 +453,7 @@ void calculate_position(void)
 
 			Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
 			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
+			
 		}		
 }
 

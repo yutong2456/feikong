@@ -97,18 +97,18 @@ void Loop_Task(void)
     vofa.sendData<float>((float)Pid_position_x.Current,
                 (float)Pid_position_x.Out, 
                 (float)Pid_speed_x.Current,
-                (float)Pid_speed_x.Out,
+                (float)Flow.TAR_ANGLE_PITCH, //Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out * xy_divisor，真正给到姿态环的输出
    /*------------------------------------------PID_Y----------------------------------------------------------------*/  
     // vofa.sendData(
         (float)Pid_position_y.Current,
         (float)Pid_position_y.Out, 
         (float)Pid_speed_y.Current,
-        (float)Pid_speed_y.Out,
+        (float)Flow.TAR_ANGLE_ROLL, //Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出
    /*------------------------------------------PID_Z----------------------------------------------------------------*/  
     // vofa.sendData<float>(
          (float)Pid_position_z.Current,
          (float)Pid_position_z.Target,
-         (float)Pid_position_z.Out
+         (float)Flow.TAR_SPEED_Z   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出      
    /*------------------------------------------光流----------------------------------------------------------------*/  
 //        vofa.sendData<float>((float)Flow.ALT,
 //                (float)Flow.DX_2,

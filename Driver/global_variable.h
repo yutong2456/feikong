@@ -39,7 +39,7 @@ typedef double fp64;
     }
 		
 #define HISTORY_DATA_LENGTH  20   //测距（测高）数组长度
-#define RC_DEAD              1000        //1000->500
+#define RC_DEAD              500        //1000->500
 #define SDK_MODE             0          //遥控使用的是SBUS，控制SDK模式的杆子打到SDK模式数值是0，用其他遥控的要自己看下自己的遥控数据
 #define REMOTE_MODE          0              //与上面同理，遥控模式是0
 #define CONTROL_TIMEOUT      300            

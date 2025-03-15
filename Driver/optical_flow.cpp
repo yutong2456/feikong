@@ -548,7 +548,7 @@ extern "C" void USART1_IRQHandler(void)
 			buff_length = RX_BUF_NUM - DMA_GetCurrDataCounter(DMA2_Stream5);
 			optical_data_analysis(rx_data , buff_length-1);
 
-			DMA_SetCurrDataCounter(DMA2_Stream5 , 50);
+			DMA_SetCurrDataCounter(DMA2_Stream5 , RX_BUF_NUM);
 			DMA_Cmd(DMA2_Stream5 , ENABLE);
         	USART_ReceiveData(USART1);			
 		}	

@@ -250,6 +250,11 @@
           <WinNumber>1</WinNumber>
           <ItemText>debug_alt</ItemText>
         </Ww>
+        <Ww>
+          <count>20</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>rx_data</ItemText>
+        </Ww>
       </WatchWindow1>
       <WatchWindow2>
         <Ww>
