@@ -813,6 +813,11 @@
               <FileType>8</FileType>
               <FilePath>..\..\..\..\RobotLab\srml_std_lib.cpp</FilePath>
             </File>
+            <File>
+              <FileName>SecondButterworthLPF.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\..\RobotLab\SecondButterworthLPF.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

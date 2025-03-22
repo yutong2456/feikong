@@ -7,17 +7,32 @@
 #include "flash_test.h"
 #include "global_variable.h"
 #include "main.h"
+#include "time.h"
 #include "stm32f4xx_iwdg.h"
 #include "VofaMonitor.h"
 #include "comunication.h"
+#include "SecondButterworthLPF.h"
+
 
 static void Nvic_Init();
 static void IWDG_Init();
 float g_vx;
 float g_vy;
 
+// float debug_signal_vave_orign,f1,max1;
+// float debug_signal_vave_noise,f2,max2;
+// float debug_signal_vave;
 
-void Underlying_initialization()
+// BSF_SecondOrder_Classdef  debug_bpf_20hz(13, 200, 0.2,1);  float result_debug_bpf_20hz;
+// SecondOrderButterworthLPF debug_lpf_5hz(3, 200);  float result_debug_lpf_5hz;
+// SecondOrderButterworthLPF debug_lpf_10hz(10, 200);float result_debug_lpf_10hz;
+// SecondOrderButterworthLPF debug_lpf_15hz(15, 200);float result_debug_lpf_15hz;
+// SecondOrderButterworthLPF debug_lpf_20hz(20, 200);float result_debug_lpf_20hz;
+// SecondOrderButterworthLPF debug_lpf_25hz(25, 200);float result_debug_lpf_25hz;
+// SecondOrderButterworthLPF debug_lpf_30hz(30, 200);float result_debug_lpf_30hz;
+
+
+void Underlying_initialization() 
 {
     Nvic_Init();
     Timer_Condfig();
@@ -53,7 +68,7 @@ void Underlying_initialization()
     //	IWDG_Init();
 
 }
-
+uint64_t tick_us;
 void Loop_Task(void)
 {
     static uint64_t tick[8] = { 0 };
@@ -64,11 +79,11 @@ void Loop_Task(void)
         tick[0] = v->protocolLayer->getDriver()->getTimeStamp();
     }
 
-    if (v->protocolLayer->getDriver()->getTimeStamp() - tick[1] >= 10) // 100HZ数据处理，同时进行100HZ信息读取
+    if (v->protocolLayer->getDriver()->getTimeStamp() - tick[1] >= 10) // 100HZ计算，同时进行100HZ信息读取
     {
-        //Sub_100HZ_/tion_Task();
         calculate_position();
         tick[1] = v->protocolLayer->getDriver()->getTimeStamp();
+
     }
 
     if (v->protocolLayer->getDriver()->getTimeStamp() - tick[2] >= 20) // 50HZ信息读取
@@ -94,27 +109,60 @@ void Loop_Task(void)
     #elif USE_VOFAMONITOR  
 
    /*------------------------------------------PID_X----------------------------------------------------------------*/                                            
-    vofa.sendData<float>((float)Pid_position_x.Current,
-                (float)Pid_position_x.Out, 
-                (float)Pid_speed_x.Current,
-                (float)Flow.TAR_ANGLE_PITCH, //Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out * xy_divisor，真正给到姿态环的输出
-   /*------------------------------------------PID_Y----------------------------------------------------------------*/  
-    // vofa.sendData(
-        (float)Pid_position_y.Current,
-        (float)Pid_position_y.Out, 
-        (float)Pid_speed_y.Current,
-        (float)Flow.TAR_ANGLE_ROLL, //Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出
-   /*------------------------------------------PID_Z----------------------------------------------------------------*/  
-    // vofa.sendData<float>(
-         (float)Pid_position_z.Current,
-         (float)Pid_position_z.Target,
-         (float)Flow.TAR_SPEED_Z   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出      
+//     vofa.sendData<float>((float)Pid_position_x.Current,
+//                 (float)Pid_position_x.Out, 
+//                 (float)Pid_speed_x.Current,
+//                 (float)Flow.TAR_ANGLE_PITCH, //Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out * xy_divisor，真正给到姿态环的输出
+//    /*------------------------------------------PID_Y----------------------------------------------------------------*/  
+//     // vofa.sendData(
+//         (float)Pid_position_y.Current,
+//         (float)Pid_position_y.Out, 
+//         (float)Pid_speed_y.Current,
+//         (float)Flow.TAR_ANGLE_ROLL, //Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出
+//    /*------------------------------------------PID_Z----------------------------------------------------------------*/  
+//     // vofa.sendData<float>(
+//          (float)Pid_position_z.Current,
+//          (float)Pid_position_z.Target,
+//          (float)Flow.TAR_SPEED_Z,   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出
+//          (float) rc_data.pitch,
+//          (float) rc_data.roll,
+//          (float) rc_data.throttle      
    /*------------------------------------------光流----------------------------------------------------------------*/  
-//        vofa.sendData<float>((float)Flow.ALT,
-//                (float)Flow.DX_2,
-//                (float)Flow.DY_2,
-//                (float)Flow.DIS_X,
-//                (float)Flow.DIS_Y
+       vofa.sendData<float>(Flow.ALT,
+               Flow.DX_2,
+               Flow.DY_2,
+               Flow.DX_FIX,
+               Flow.DY_FIX,
+               Flow.DX,  //二阶低通滤波之后的光流速度
+               Flow.DY,
+                (float) rc_data.pitch,
+                (float) rc_data.roll,
+                (float) rc_data.throttle
+
+            //  float debug_t = v->protocolLayer->getDriver()->getTimeStamp();
+            // //debug验证滤波器
+            // debug_signal_vave_orign=max1*sinf(2*3.1415926*f1*(debug_t/1000.f));
+            // debug_signal_vave_noise=max2*sinf(2*3.1415926*f2*(debug_t/1000.f));
+            // debug_signal_vave=debug_signal_vave_orign+debug_signal_vave_noise;
+            // result_debug_lpf_5hz=debug_lpf_5hz.f(debug_signal_vave);
+            // result_debug_lpf_10hz=debug_lpf_10hz.f(debug_signal_vave);
+            // result_debug_bpf_20hz=debug_bpf_20hz.f(debug_signal_vave);
+            // result_debug_lpf_15hz=debug_lpf_15hz.f(debug_signal_vave);
+            // result_debug_lpf_20hz=debug_lpf_20hz.f(debug_signal_vave);
+            // result_debug_lpf_25hz=debug_lpf_25hz.f(debug_signal_vave);
+            // result_debug_lpf_30hz=debug_lpf_30hz.f(debug_signal_vave);
+
+    // vofa.sendData<float>(debug_signal_vave_orign,
+    //                     debug_signal_vave_noise,
+    //                     debug_signal_vave,
+    //                     result_debug_lpf_5hz,
+    //                     result_debug_lpf_10hz,
+    //                     result_debug_lpf_15hz,
+    //                     result_debug_lpf_20hz,
+    //                     result_debug_lpf_25hz,
+    //                     result_debug_lpf_30hz,
+    //                     result_debug_bpf_20hz
+
 
         
     );

@@ -1,6 +1,8 @@
 #include "optical_flow.h"
 #include "main.h"
 #include "data_fusion.h"
+#include "SecondButterworthLPF.h"
+
 
 _Flow  Flow;
 float flow_time;
@@ -11,8 +13,9 @@ static uint8_t rx_data[RX_BUF_NUM];
 #define v32 0
 #define v4 1
 
-MeanFilter<5> height_filter;
-
+MeanFilter<5> height_filter; //高度滤波器
+SecondOrderButterworthLPF vx_filter(10, 250); //x方向光流速度滤波器，截止频率15Hz，采样频率50Hz
+SecondOrderButterworthLPF vy_filter(10, 250); //y方向光流速度滤波器，截止频率15Hz，采样频率50Hz
 
 void Optical_Usart_Init(void)
 {
@@ -443,9 +446,14 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 				if(data[5]==1)
 				{
 					
-					Flow.DX=Flow.DX_2 = (int16_t)((data[6+j]<<8)|data[5+j]);						
-					Flow.DY=Flow.DY_2 = (int16_t)((data[8+j]<<8)|data[7+j]);
-						
+					//获取原始数据
+					Flow.DX_2 = (int16_t)((data[6+j]<<8)|data[5+j]);						
+					Flow.DY_2 = (int16_t)((data[8+j]<<8)|data[7+j]);
+					//滤波赋值给DX,DY
+					Flow.DX=vx_filter.f(Flow.DX_2);
+					Flow.DY=vy_filter.f(Flow.DY_2);
+
+					
 					Flow.DX_FIX =  (int16_t)((data[10+j]<<8)|data[9+j]);
 					Flow.DY_FIX =(int16_t)((data[12+j]<<8)|data[11+j]);
 
@@ -453,34 +461,37 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 					Flow.DIS_Y = (int16_t)((data[16+j]<<8)|data[15+j]);
 															
 					
-					flow_time = (v->protocolLayer->getDriver()->getTimeStamp() - last_time) * 0.001f;
+					flow_time = (v->protocolLayer->getDriver()->getTimeStamp() - last_time) * 0.001f; //ms->s
 					last_time = v->protocolLayer->getDriver()->getTimeStamp();
 
-				
-					//水平方向数据融合
-					Flow.V_fusion_x=data_fusion_x.update_velocity(Flow.DX_FIX,accel_ground.x,flow_time);
-					Flow.V_fusion_y=data_fusion_y.update_velocity(Flow.DY_FIX,-accel_ground.y,flow_time);
-					//高度方向数据融合
-					Flow.fusion_height = data_fusion_z.update_velocity(Flow.ALT,a3height,flow_time);	
-					static float param_R = 0;
-					static float v_mode = 0;
-					static float r_min = 1;
-					static float r_max = 1500;
-					v_mode = powf(Flow.DX_FIX,2) + powf(Flow.DY_FIX,2);
-					v_mode = sqrtf(v_mode);
-					param_R = 10 * v_mode*v_mode + 1;       //平方，系数为10或15
+				    /* 数据融合效果一般，先注释掉 */
+					// //水平方向数据融合
+					// Flow.V_fusion_x=data_fusion_x.update_velocity(Flow.DX_FIX,accel_ground.x,flow_time);
+					// Flow.V_fusion_y=data_fusion_y.update_velocity(Flow.DY_FIX,-accel_ground.y,flow_time);
+					// //高度方向数据融合
+					// Flow.fusion_height = data_fusion_z.update_velocity(Flow.ALT,a3height,flow_time);	
+					// static float param_R = 0;
+					// static float v_mode = 0;
+					// static float r_min = 1;
+					// static float r_max = 1500;
+					// v_mode = powf(Flow.DX_FIX,2) + powf(Flow.DY_FIX,2);
+					// v_mode = sqrtf(v_mode);
+					// param_R = 10 * v_mode*v_mode + 1;       //平方，系数为10或15
 				
 
-					param_R = std_lib::constrain<float>(param_R,r_min,r_max);
-					data_fusion_x.chagne_R(param_R);
-					data_fusion_y.chagne_R(param_R);
-
-//						Flow.DISTANCE_X += flow_time * Flow.V_fusion_x;
-//						Flow.DISTANCE_Y += flow_time * Flow.V_fusion_y; 
+					// param_R = std_lib::constrain<float>(param_R,r_min,r_max);
+					// data_fusion_x.chagne_R(param_R);
+					// data_fusion_y.chagne_R(param_R);
 					
+					//按照光流修正数据进行积分，用DX_2, DY_2做速度环控制，速度数据源不一样，
 					Flow.DISTANCE_X += flow_time * Flow.DX_FIX;
-					Flow.DISTANCE_Y += flow_time * Flow.DY_FIX; 
-					
+					Flow.DISTANCE_Y += flow_time * Flow.DY_FIX;
+
+					//改用DX_2, DY_2滤波积分和速度环控制
+					// Flow.DISTANCE_X += flow_time * Flow.DX_2;
+					// Flow.DISTANCE_Y += flow_time * Flow.DY_2;
+
+
 					Flow.INTEG_Y  += flow_time * Flow.DY_0; 
 					
 					TIME+= flow_time;

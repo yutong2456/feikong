@@ -2,6 +2,9 @@
 #include "filters.h"
 #include "main.h"
 #include <math.h>
+#include "SecondButterworthLPF.h"
+
+
 #ifdef PID_pid
 bool auto_success_flag =false;
 bool RC_move_flag = false;
@@ -17,26 +20,26 @@ float position_x_p=1.3;    //2 ;         //2.4;    //2.5;//1.6;//1.0*0.7;//3;//1
 float position_x_i= 0 ;    //50;//0.8;//1.2*0.7;//0.0004;//0;
 float position_x_d= 0   ; //0;//0.000002;//0.015*0.001*0.7;
 float position_x_imax=0 ; //5;
-float position_x_outmax=10 ;     //25 ;       //15;  //20;                                13.5->15  ->10 ->14
+float position_x_outmax=15 ;     //25 ;       //15;  //20;                                13.5->15  ->10 ->14
 
-float speed_x_p=0.11;         //0.11   ;    //0.16;//0.3;//0.12;//0.15//0.3                      ->0.16->0.14->0.13
-float speed_x_i= 40;          //40;                                                  ->40  ->50  ->
+float speed_x_p=0.1;         //0.11   ;    //0.16;//0.3;//0.12;//0.15//0.3                      ->0.16->0.14->0.13
+float speed_x_i= 0.04;          //40;                                                  ->40  ->50  ->
 float speed_x_d=   0;      //0;//0.022*0.001;//0.000032;//0.000045;//0;           
-float speed_x_imax=  1.8;     //1;                                                ->1   ->1.5 ->
-float speed_x_outmax= 2.5 ;        //4;    //6;                                                 ->3   ->5   ->
+float speed_x_imax=  1.2;     //1;                                                ->1   ->1.5 ->
+float speed_x_outmax= 4 ;        //4;    //6;                                                 ->3   ->5   ->
 
 //posi p = 3;i = 0.0004(speed p = 0.12;d = 0)
-float position_y_p=1.3;//1.65;//1.0*0.7;//3;//1;
+float position_y_p=1.5;//1.65;//1.0*0.7;//3;//1;
 float position_y_i=0;//0.85;//1.2*0.7;//0.0004;//速度p=0.12d=0的情况//0;
 float position_y_d=0;//0.015*0.001*0.7;
 float position_y_imax=0;
-float position_y_outmax=10;
+float position_y_outmax=15;
 
-float speed_y_p=0.11;//0.22;//0.3;//0.12;//0.15
-float speed_y_i=40;
+float speed_y_p=0.1;//0.22;//0.3;//0.12;//0.15
+float speed_y_i=0.04;
 float speed_y_d=0;//0.0000001;//0.032*0.001;//0.000032;//0.000045;//0;//上位机调参出来此处要乘0.001！
 float speed_y_imax=1.8;
-float speed_y_outmax=2.5;
+float speed_y_outmax=4;
 
 float position_z_p=0.03;
 float position_z_i=0;
@@ -49,12 +52,12 @@ bool is_pitch_roll_0 = false;
 float 	z_divisor=1;    //z方向第三方测距模块置信度,当底下有车经过时，光流反馈高度会突变，此时将置信度降低 
 float 	xy_divisor=1;   //xy方向置信度              
 
-int8_t control_flag;
-int8_t one_flag;
-
-MeanFilter<3> xfilter ;  //5->3
+//给速度环PID的输出滤波
+MeanFilter<3> xfilter ;  
 MeanFilter<3> yfilter ;
-uint8_t tik=0;
+SecondOrderButterworthLPF xlpf(20,100);  //截止频率20Hz，采样频率100Hz
+SecondOrderButterworthLPF ylpf(20,100);  //截止频率20Hz，采样频率100Hz
+
 myPID  Pid_position_x;//= {  1.0   , 0 , 0    , 0  , 45.0       };p i d lm error om
 myPID  Pid_position_y;// = {  1.0   , 0 , 0    , 0  , 45.0       };
 myPID  Pid_position_z ;//= {  0.020 , 0 , 0    , 0  , 10.0       };
@@ -76,16 +79,16 @@ float FeedForward = -0.05;
 
 void pid_config()
 {   
-	/* 这一步是用来干嘛的 */
-	static bool tick=false;
-	if(tick==false)
+	/* 配置PID时钟，用于积分微分运算等 */
+	static bool runOnce_flag=false;
+	if(runOnce_flag==false)
 	{
-		tick=true;
-		Pid_position_x.getMicroTick_regist(pid_gettick);  //传回1us的系统时间，但是注册的却是返回1ms的系统时间
-		Pid_position_y.getMicroTick_regist(pid_gettick);
-		Pid_position_z.getMicroTick_regist(pid_gettick);
-		Pid_speed_x.getMicroTick_regist(pid_gettick);
-		Pid_speed_y.getMicroTick_regist(pid_gettick);
+		runOnce_flag=true;
+		Pid_position_x.getMicroTick_regist(GetSysTick_us);  
+		Pid_position_y.getMicroTick_regist(GetSysTick_us);
+		Pid_position_z.getMicroTick_regist(GetSysTick_us);
+		Pid_speed_x.getMicroTick_regist(GetSysTick_us);
+		Pid_speed_y.getMicroTick_regist(GetSysTick_us);
 	}
 
 	/* 三轴位置环 */
@@ -95,16 +98,13 @@ void pid_config()
     
 	/* 双轴速度环 */
 	Pid_speed_x.SetPIDParam(speed_x_p,speed_x_i,speed_x_d,speed_x_imax,speed_x_outmax);
-	Pid_speed_x.I_SeparThresh=20;           //积分分离阈值是用来干嘛的   
+	Pid_speed_x.I_SeparThresh=20;             
 	                                          
 	Pid_speed_y.SetPIDParam(speed_y_p,speed_y_i,speed_y_d,speed_y_imax,speed_y_outmax);
 	Pid_speed_y.I_SeparThresh=20;
 	
 }
-uint64_t pid_gettick()
-{
-	return v->protocolLayer->getDriver()->getTimeStamp();
-}
+
 
 /*
  解算倾角函数：
@@ -196,7 +196,7 @@ void control_task()
 
 /*------------------------------ 调用姿态环API控制无人机位置，可以看下控制位置以及高度的API，可以根据自己的需求去修改API------------------------------
 		不动水平方向摇杆的时候，水平位置使用光流数据进行PID控制，不动油门的时候，用激光或者超声波进行垂直方向的速度控制 */	
-		if ((rc_data.pitch != 0 || rc_data.roll != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)//俯仰或横滚不为0的飞行状态
+		if ((rc_data.pitch != 0 || rc_data.roll != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)//俯仰或横滚不为杆量为0的飞行状态
 		{
 			is_pitch_roll_0 = false;
 			Fixed_point_flag=0;
@@ -319,20 +319,20 @@ void calculate_position(void)
 		/*较长时间下方有车子移动，或者经常在不平的地面飞行，那么飞机因为激光修正的削弱，短时间不会出现掉高现象，
 		当垂直的速度稳定一段时间，重新确定当前激光高度为目标高度，并且加大激光修正 ，
 		这样可以防止车子停飞机下端或者飞机飞到一些与当前位置高度不同的地方出现高度变化严重现象*/
-		if (altitude_mutation_flag == true && (Flow.ALT_RATE_OF_CHANGE < 10))
-		{
-		    if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT)
-				{
-					z_divisor=1;
-					xy_divisor = 1;
-					altitude_mutation_flag = false;
-					Flow.TAR_ALT = Flow.ALT;
-				}
-		}
-		else
-		{
-            tick = v->protocolLayer->getDriver()->getTimeStamp();
-		}
+		// if (altitude_mutation_flag == true && (Flow.ALT_RATE_OF_CHANGE < 10))
+		// {
+		//     if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT)
+		// 		{
+		// 			z_divisor=1;
+		// 			xy_divisor = 1;
+		// 			altitude_mutation_flag = false;
+		// 			Flow.TAR_ALT = Flow.ALT;
+		// 		}
+		// }
+		// else
+		// {
+        //     tick = v->protocolLayer->getDriver()->getTimeStamp();
+		// }
 		    	 	
 
 /*--------------------------------------------------水平位置环+高度环------------------------------------------------------*/
@@ -352,13 +352,13 @@ void calculate_position(void)
             
 			//debug，先删掉这段
 			/* 改变高度的时候，可以把光流的参数改小点，等高度确定再恢复，因为飞机高度变化，会引起光流数据变化 */
-			// if (rc_data.throttle != 0)
-			// {
-			// 	Flow.DISTANCE_X = Flow.DISTANCE_Y = 0; //清零水平方向的位移
+			if (rc_data.throttle != 0)
+			{
+				Flow.DISTANCE_X = Flow.DISTANCE_Y = 0; //清零水平方向的位移
 				
-			// 	xy_divisor = 1;
-			// 	CarPass = false;
-			// }
+				xy_divisor = 1;
+				CarPass = false;
+			}
 
 			/* 油门回中并且目标高度确定，用PID输出控制飞机的垂直方向速度，防止飞机掉高严重 */
 			if (rc_data.throttle == 0 && Flow.DETERMINED == 1)
@@ -376,25 +376,37 @@ void calculate_position(void)
 		   确定一段时间内速度变慢。这时就可以把当前位置记为目标位置 */
 		if (last_rc_pitch_x == true && rc_data.pitch == 0)//刚回中一段时间，目标速度置为0
 		{
-			static uint64_t tick = 0;  
+			static uint64_t tick = 0;          //用于记录变慢的时刻
 
-			Pid_speed_x.Target=0;           //这里是不是要改成0？ 改!
+			static bool  runOnce_flag = false; //进入刹车仅需运行一次的代码:清除定点时的积分  
+			if(runOnce_flag==false)
+			{
+				Pid_position_x.Reset_I_Term();     //清除位置误差积分
+				Pid_speed_x.Reset_I_Term();        //清除速度误差积分、
+				runOnce_flag=true;
+			}
+
+			Pid_speed_x.Target=0;          
 			Pid_speed_x.Current=Flow.DX_2;
 			Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
             
-			//Pid_speed_x.Out=Pid_speed_x.Adjust();  //加了中值滤波后理论输出与实际输出相差过大
-			Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out*xy_divisor;
-			
+			//为避免刹车过程发生明显的姿态变化，对速度环输出进行再次限幅
+			//Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out*xy_divisor;
+			Flow.TAR_ANGLE_PITCH=std_lib::constrain<float>(Pid_speed_x.Out*xy_divisor,-Pid_speed_x.Out_Max/2.0f ,Pid_speed_x.Out_Max/2.0f);
 			if(Flow.DX_2 < CONTROL_SPEED && Flow.DX_2 > -CONTROL_SPEED)  //20->10   10->5
 			{
-				if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/12)//变慢持续一段时间后，当前位置标记为目标位置
+				if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/10)//变慢持续一段时间后，当前位置标记为目标位置
 			 	{
-					/* 刹车后清零光流距离 */
-					Flow.DISTANCE_X = 0;      //当前位置标记为目标，水平方向距离清零
+					/* 刹车后清零光流距离，清除积分 */
+					Flow.DISTANCE_X = 0;      		   //当前位置标记为目标，水平方向距离清零
 					Flow.TAR_POSITION_X = 0;
+					Pid_position_x.Reset_I_Term();     //清除位置误差积分
+                    Pid_speed_x.Reset_I_Term();        //清除速度误差积分
+                    Flow.TAR_ANGLE_PITCH=0;            //刹车完成即将退出时清除刹车速度环的输出
 
 					Flow.DIS_x_last=Flow.DIS_X;
 					last_rc_pitch_x = false;
+					runOnce_flag = false;
 	
 					tick = v->protocolLayer->getDriver()->getTimeStamp();
 					Fixed_point_flag=1;
@@ -410,32 +422,47 @@ void calculate_position(void)
 		{
 
 			Pid_speed_x.Target=Flow.TAR_SPEED_X;
-			Pid_speed_x.Current=Flow.DX_2;
+			Pid_speed_x.Current=(float)Flow.DX_2;
 			Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
 			Flow.TAR_ANGLE_PITCH = Pid_speed_x.Out*xy_divisor;
-
-			
+	
 		}
 
  /*-------------------------------Y方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为Y位置环的输出，双环PID定点*/
         if(last_rc_roll_y == true && rc_data.roll == 0 )  //速度环刹车
 		{
-			static uint64_t tick = 0;
-			tik=0;
+			static uint64_t tick = 0;          //用于记录变慢的时刻
+			
+			static bool  runOnce_flag = false; //进入刹车仅需运行一次的代码:清除定点时的积分  
+			if(runOnce_flag==false)
+			{
+				Pid_position_y.Reset_I_Term();     //清除位置误差积分
+				Pid_speed_y.Reset_I_Term();        //清除速度误差积分
+				runOnce_flag=true;
+			}
 
-			Pid_speed_y.Target=0;           //这里是不是要改成0？
+			Pid_speed_y.Target=0;           
 			Pid_speed_y.Current=Flow.DY_2;
 			Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
-			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
 
+			//为避免刹车过程发生明显的姿态变化，对速度环输出进行再次限幅
+			//Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
+			Flow.TAR_ANGLE_ROLL=std_lib::constrain<float>(Pid_speed_y.Out*xy_divisor,-Pid_speed_y.Out_Max/2.0f ,Pid_speed_y.Out_Max/2.0f);
+ 
 			if(Flow.DY_2 < CONTROL_SPEED && Flow.DY_2 > -CONTROL_SPEED)  //20->10  10->5
 			{
-			    if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/12)  
-				{
+			    if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/10)  
+				{   
+					/* 刹车后清零光流距离，清除积分 */
 					Flow.DISTANCE_Y = 0;//当前位置标记为目标，水平方向距离清零
 					Flow.TAR_POSITION_Y = 0;
+					Pid_position_y.Reset_I_Term();  //清除位置误差积分
+					Pid_speed_y.Reset_I_Term();     //清除速度误差积分
+					Flow.TAR_ANGLE_ROLL=0;          //刹车完成即将退出时清除刹车速度环的输出
+
 					Flow.DIS_y_last=Flow.DIS_Y;
 					last_rc_roll_y = false;
+					runOnce_flag = false;
 
 					tick = v->protocolLayer->getDriver()->getTimeStamp();
 					Fixed_point_flag=1;
@@ -449,7 +476,7 @@ void calculate_position(void)
 		else  //双环PID定点
 		{		
 			Pid_speed_y.Target=Flow.TAR_SPEED_Y;
-			Pid_speed_y.Current=(fp32)Flow.DY_2;
+			Pid_speed_y.Current=(float)Flow.DY_2;
 
 			Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
 			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
