@@ -7,7 +7,7 @@
 
 int8_t cnt=0;
 uint32_t tick = 0;         //1tick=1ms
-uint32_t cnt_timer2IT = 0; //定时器四中断计数,每1us计数值加1，每65535次计数进一次中断
+volatile uint32_t SystemTimerCnt; //定时器2中断计数,每1us计数值加1，每65535次计数进一次中断
 
 bool Time_flag=false;      //定时器4隔一段时间置真进入适应度计算
 extern TerminalCommand myTerminal;
@@ -148,13 +148,44 @@ void delay_nms(uint16_t time)
 		}
 }
 
+/**
+* @brief  Get the system tick from timer.
+* @param  None
+* @retval current tick.
+*/
 uint64_t GetSysTick_us(void)
 {
-	return cnt_timer2IT*65535+TIM_GetCounter(TIM2); //us
+	  // 先读一遍update_cnt,再读一遍定时器计数值，再读一遍update_cnt，如果两次cnt不一样，
+	// 则表示中途进过一次定时器中断，timer_cnt归零过一次，不能确保此时计数值timer_cnt
+	// 对应的是哪一个update_cnt，需要重新读取一次timer_cnt，并按照这个新的来计算当前
+	// 系统时间。
+    TIM_ITConfig(TIM2, TIM_IT_Update, DISABLE);
+    uint32_t update_cnt = SystemTimerCnt;
+    TIM_ITConfig(TIM2, TIM_IT_Update, ENABLE);
+
+    uint32_t timer_cnt = TIM2->CNT;
+
+    TIM_ITConfig(TIM2, TIM_IT_Update, DISABLE);
+    uint32_t update_cnt_confirm = SystemTimerCnt;
+    TIM_ITConfig(TIM2, TIM_IT_Update, ENABLE);
+
+    if (update_cnt == update_cnt_confirm)
+    {
+        return update_cnt * (TIM2->ARR) + timer_cnt;
+    }
+    else
+    {
+        // 如果两次获取到的溢出次数不一样，证明中间经历过一次溢出，
+        // 不能确定定时器计数值对应的是溢出前获取的还是溢出
+        // 后获取的，因此重新取一次，这次一定是对应溢出后的定时器计数值。
+		uint32_t timer_cnt_confirm = TIM2->CNT;
+        return update_cnt_confirm * (TIM2->ARR) + timer_cnt_confirm;
+    }
 }
+
 uint64_t GetSysTick_ms(void)
 {
-	return (cnt_timer2IT*65535+TIM_GetCounter(TIM2))/1000.f; //ms
+	return GetSysTick_us()/1000; //ms
 }
 
 #ifdef __cplusplus
@@ -184,7 +215,7 @@ void TIM2_IRQHandler()
 {
     if (TIM_GetITStatus(TIM2, TIM_IT_Update) == SET)
     {
-        cnt_timer2IT++;
+        SystemTimerCnt++;
         // 清除定时器2更新中断标志
         TIM_ClearFlag(TIM2, TIM_FLAG_Update);
     }

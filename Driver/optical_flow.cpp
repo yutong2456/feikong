@@ -14,8 +14,8 @@ static uint8_t rx_data[RX_BUF_NUM];
 #define v4 1
 
 MeanFilter<5> height_filter; //高度滤波器
-SecondOrderButterworthLPF vx_filter(10, 250); //x方向光流速度滤波器，截止频率15Hz，采样频率50Hz
-SecondOrderButterworthLPF vy_filter(10, 250); //y方向光流速度滤波器，截止频率15Hz，采样频率50Hz
+SecondOrderButterworthLPF vx_lpf(10, 250); //x方向光流速度滤波器，截止频率15Hz，采样频率50Hz
+SecondOrderButterworthLPF vy_lpf(10, 250); //y方向光流速度滤波器，截止频率15Hz，采样频率50Hz
 
 void Optical_Usart_Init(void)
 {
@@ -450,8 +450,8 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 					Flow.DX_2 = (int16_t)((data[6+j]<<8)|data[5+j]);						
 					Flow.DY_2 = (int16_t)((data[8+j]<<8)|data[7+j]);
 					//滤波赋值给DX,DY
-					Flow.DX=vx_filter.f(Flow.DX_2);
-					Flow.DY=vy_filter.f(Flow.DY_2);
+					Flow.DX=vx_lpf.f((float)Flow.DX_2);
+					Flow.DY=vy_lpf.f((float)Flow.DY_2);
 
 					
 					Flow.DX_FIX =  (int16_t)((data[10+j]<<8)|data[9+j]);
@@ -484,12 +484,12 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 					// data_fusion_y.chagne_R(param_R);
 					
 					//按照光流修正数据进行积分，用DX_2, DY_2做速度环控制，速度数据源不一样，
-					Flow.DISTANCE_X += flow_time * Flow.DX_FIX;
-					Flow.DISTANCE_Y += flow_time * Flow.DY_FIX;
+					// Flow.DISTANCE_X += flow_time * Flow.DX_FIX;
+					// Flow.DISTANCE_Y += flow_time * Flow.DY_FIX;
 
-					//改用DX_2, DY_2滤波积分和速度环控制
-					// Flow.DISTANCE_X += flow_time * Flow.DX_2;
-					// Flow.DISTANCE_Y += flow_time * Flow.DY_2;
+					//改用DX_2, DY_2滤波之后的速度DX，DY来做积分和速度环控制
+					Flow.DISTANCE_X += flow_time * Flow.DX;
+					Flow.DISTANCE_Y += flow_time * Flow.DY;
 
 
 					Flow.INTEG_Y  += flow_time * Flow.DY_0; 

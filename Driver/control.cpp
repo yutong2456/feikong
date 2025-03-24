@@ -79,7 +79,7 @@ float FeedForward = -0.05;
 
 void pid_config()
 {   
-	/* 配置PID时钟，用于积分微分运算等 */
+	/* 配置PID时钟，用于PID积分微分运算等 */
 	static bool runOnce_flag=false;
 	if(runOnce_flag==false)
 	{
@@ -123,7 +123,7 @@ void DecomposeAngle(double alpha, double delta, double* xangle, double* yangle)
 void control_task()
 {    
 	  static uint64_t tick             = 0;     //用于获取动油门的时间戳
-	  static fp32    target_angle_yaw = 0.0f;
+	  static fp32 target_angle_yaw = 0.0f;
 	  double xangle;
 	  double yangle;
        
@@ -137,8 +137,9 @@ void control_task()
     		v->obtainCtrlAuthority();
             
             /* 进入开发者模式后将光流距离清除(光流距离是通过光流速度积分得到的，这一步相当于以当前位置为XY方向的原点) */
+			__disable_irq();
     		Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
-
+            __enable_irq();
 			/* 清除光流距离后以当前位置为原点，实现定点 */
     		Flow.TAR_POSITION_X =Flow.TAR_POSITION_Y =0;
             
@@ -162,6 +163,14 @@ void control_task()
     	if (v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::STOPED)
         {
         	Flow.TAR_ALT = Flow.ALT;
+			/* 清除水平方向位移积分,重置PID积分项，防止起飞时水平方向受到积分项干扰 */
+			__disable_irq();
+    		Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
+            __enable_irq();
+			Pid_position_x.Reset_I_Term();
+			Pid_position_y.Reset_I_Term();
+			Pid_speed_x.Reset_I_Term();
+			Pid_speed_y.Reset_I_Term();
     	}
 
 
@@ -169,13 +178,13 @@ void control_task()
     	if ((rc_data.throttle != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() !=  VehicleStatus::FlightStatus::STOPED)
     	{	
 			/* 获取动油门的时刻 */		
-			tick = v->protocolLayer->getDriver()->getTimeStamp();	
+			tick = GetSysTick_ms();	
 			Flow.DETERMINED = false;
     	}
     	else //不动油门时确定测距模块高度为目标高度
     	{    
     		/* 动油门回中一段时间后(CONTROL_TIMEOUT300ms)再记下目标高度，先让飞机垂直方向上的速度降低，不然立马确认高度反应可能有点剧烈 */
-    		if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT && Flow.DETERMINED == false)                                                                                                                                                 
+    		if (GetSysTick_ms() - tick > CONTROL_TIMEOUT && Flow.DETERMINED == false)                                                                                                                                                 
     	    {   
 				/* 确定目标高度 */
 				Flow.TAR_ALT = Flow.ALT;
@@ -287,7 +296,7 @@ void calculate_position(void)
 	  static uint8_t  frequency_50HZ = 0;
 	  static bool altitude_mutation_flag = false;      //高度突变标志位
 	  
-	  input(Flow.DX_2,Flow.DY_2);
+	  input(Flow.DX,Flow.DY);
 	  //sdk模式，遥控不在中间的时候，需要置相关标志位，关掉对应轴向的位置控制，回中时，使用光流数据进行刹车  
 	  if (rc_data.pitch!= 0)
 	  	 last_rc_pitch_x = true;
@@ -321,7 +330,7 @@ void calculate_position(void)
 		这样可以防止车子停飞机下端或者飞机飞到一些与当前位置高度不同的地方出现高度变化严重现象*/
 		// if (altitude_mutation_flag == true && (Flow.ALT_RATE_OF_CHANGE < 10))
 		// {
-		//     if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT)
+		//     if (GetSysTick_ms() - tick > CONTROL_TIMEOUT)
 		// 		{
 		// 			z_divisor=1;
 		// 			xy_divisor = 1;
@@ -331,7 +340,7 @@ void calculate_position(void)
 		// }
 		// else
 		// {
-        //     tick = v->protocolLayer->getDriver()->getTimeStamp();
+        //     tick = GetSysTick_ms();
 		// }
 		    	 	
 
@@ -352,13 +361,14 @@ void calculate_position(void)
             
 			//debug，先删掉这段
 			/* 改变高度的时候，可以把光流的参数改小点，等高度确定再恢复，因为飞机高度变化，会引起光流数据变化 */
-			if (rc_data.throttle != 0)
-			{
-				Flow.DISTANCE_X = Flow.DISTANCE_Y = 0; //清零水平方向的位移
-				
-				xy_divisor = 1;
-				CarPass = false;
-			}
+			//  if (rc_data.throttle != 0)
+			//  {
+			//  __disable_irq();
+    		//  Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;//清零水平方向的位移
+            //  __enable_irq();
+			//  	xy_divisor = 1;
+			//  	CarPass = false;
+			//  }
 
 			/* 油门回中并且目标高度确定，用PID输出控制飞机的垂直方向速度，防止飞机掉高严重 */
 			if (rc_data.throttle == 0 && Flow.DETERMINED == 1)
@@ -370,7 +380,7 @@ void calculate_position(void)
 			}					
 		}
 		
- /*-------------------------------X方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为x位置环的输出，双环PID定点*/
+ /*----------------X方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为x位置环的输出，双环PID定点*/
 	     /*xy方向杆回中的时候，此时用光流的数据进行刹车并且悬停 ，
 		   先让飞机停下来，所以把目标速度设置为0，当飞机水平位置移动变慢时，
 		   确定一段时间内速度变慢。这时就可以把当前位置记为目标位置 */
@@ -387,18 +397,21 @@ void calculate_position(void)
 			}
 
 			Pid_speed_x.Target=0;          
-			Pid_speed_x.Current=Flow.DX_2;
-			Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
-            
+			Pid_speed_x.Current=Flow.DX;
+			//Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
+            Pid_speed_x.Out=Pid_speed_x.Adjust();
+
 			//为避免刹车过程发生明显的姿态变化，对速度环输出进行再次限幅
 			//Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out*xy_divisor;
 			Flow.TAR_ANGLE_PITCH=std_lib::constrain<float>(Pid_speed_x.Out*xy_divisor,-Pid_speed_x.Out_Max/2.0f ,Pid_speed_x.Out_Max/2.0f);
-			if(Flow.DX_2 < CONTROL_SPEED && Flow.DX_2 > -CONTROL_SPEED)  //20->10   10->5
+			if(Flow.DX < CONTROL_SPEED && Flow.DX > -CONTROL_SPEED)  //20->10   10->5
 			{
-				if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/10)//变慢持续一段时间后，当前位置标记为目标位置
+				if (GetSysTick_ms() - tick > CONTROL_TIMEOUT/10)//变慢持续一段时间后，当前位置标记为目标位置，退出刹车进入定点
 			 	{
 					/* 刹车后清零光流距离，清除积分 */
+					__disable_irq();
 					Flow.DISTANCE_X = 0;      		   //当前位置标记为目标，水平方向距离清零
+					__enable_irq();
 					Flow.TAR_POSITION_X = 0;
 					Pid_position_x.Reset_I_Term();     //清除位置误差积分
                     Pid_speed_x.Reset_I_Term();        //清除速度误差积分
@@ -408,13 +421,13 @@ void calculate_position(void)
 					last_rc_pitch_x = false;
 					runOnce_flag = false;
 	
-					tick = v->protocolLayer->getDriver()->getTimeStamp();
+					tick = GetSysTick_ms();
 					Fixed_point_flag=1;
 				}
 			}
 			else
 			{
-				tick = v->protocolLayer->getDriver()->getTimeStamp(); 
+				tick = GetSysTick_ms(); 
 			}
 				
 		}
@@ -422,13 +435,14 @@ void calculate_position(void)
 		{
 
 			Pid_speed_x.Target=Flow.TAR_SPEED_X;
-			Pid_speed_x.Current=(float)Flow.DX_2;
-			Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
+			Pid_speed_x.Current=(float)Flow.DX;
+			//Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
+			Pid_speed_x.Out=Pid_speed_x.Adjust();
 			Flow.TAR_ANGLE_PITCH = Pid_speed_x.Out*xy_divisor;
 	
 		}
 
- /*-------------------------------Y方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为Y位置环的输出，双环PID定点*/
+ /*-------------------Y方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为Y位置环的输出，双环PID定点*/
         if(last_rc_roll_y == true && rc_data.roll == 0 )  //速度环刹车
 		{
 			static uint64_t tick = 0;          //用于记录变慢的时刻
@@ -442,19 +456,23 @@ void calculate_position(void)
 			}
 
 			Pid_speed_y.Target=0;           
-			Pid_speed_y.Current=Flow.DY_2;
-			Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
+			Pid_speed_y.Current=Flow.DY;
+			
+			//Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
+			Pid_speed_y.Out=Pid_speed_y.Adjust();
 
 			//为避免刹车过程发生明显的姿态变化，对速度环输出进行再次限幅
 			//Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
 			Flow.TAR_ANGLE_ROLL=std_lib::constrain<float>(Pid_speed_y.Out*xy_divisor,-Pid_speed_y.Out_Max/2.0f ,Pid_speed_y.Out_Max/2.0f);
  
-			if(Flow.DY_2 < CONTROL_SPEED && Flow.DY_2 > -CONTROL_SPEED)  //20->10  10->5
+			if(Flow.DY < CONTROL_SPEED && Flow.DY > -CONTROL_SPEED)  //20->10  10->5
 			{
-			    if (v->protocolLayer->getDriver()->getTimeStamp() - tick > CONTROL_TIMEOUT/10)  
+			    if (GetSysTick_ms() - tick > CONTROL_TIMEOUT/10)  
 				{   
 					/* 刹车后清零光流距离，清除积分 */
-					Flow.DISTANCE_Y = 0;//当前位置标记为目标，水平方向距离清零
+					__disable_irq();
+					Flow.DISTANCE_Y = 0;      		//当前位置标记为目标，水平方向距离清零
+					__enable_irq();
 					Flow.TAR_POSITION_Y = 0;
 					Pid_position_y.Reset_I_Term();  //清除位置误差积分
 					Pid_speed_y.Reset_I_Term();     //清除速度误差积分
@@ -464,21 +482,23 @@ void calculate_position(void)
 					last_rc_roll_y = false;
 					runOnce_flag = false;
 
-					tick = v->protocolLayer->getDriver()->getTimeStamp();
+					tick = GetSysTick_ms();
 					Fixed_point_flag=1;
 				}
 			}
 			else
 			{
-				tick = v->protocolLayer->getDriver()->getTimeStamp();
+				tick = GetSysTick_ms();
 			}					
 		}
 		else  //双环PID定点
 		{		
 			Pid_speed_y.Target=Flow.TAR_SPEED_Y;
-			Pid_speed_y.Current=(float)Flow.DY_2;
+			Pid_speed_y.Current=(float)Flow.DY;
 
-			Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
+	       //Pid_speed_y.Out=yfilter.f(Pid_speed_y.Adjust());
+			Pid_speed_y.Out=Pid_speed_y.Adjust();
+			
 			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
 			
 		}		
@@ -508,7 +528,7 @@ void blink(void)//指示灯闪烁任务
 		static uint8_t toggle = 0;
 		if(autoflighting)
 		{
-			if(v->protocolLayer->getDriver()->getTimeStamp() - tick >= 1000)
+			if(GetSysTick_ms() - tick >= 1000)
 			{
 					
 				toggle = ~toggle;
@@ -521,12 +541,12 @@ void blink(void)//指示灯闪烁任务
 					led_on;
 				}
 
-			    tick = v->protocolLayer->getDriver()->getTimeStamp();	
+			    tick = GetSysTick_ms();	
 			}
 		}
 		if(CarPass)//如果底下有车子经过，指示灯闪烁
 		{
-			if(v->protocolLayer->getDriver()->getTimeStamp() - tick >= 100)
+			if(GetSysTick_ms() - tick >= 100)
 			{
 				toggle = ~toggle;
 				if(toggle)
@@ -537,7 +557,7 @@ void blink(void)//指示灯闪烁任务
 				{
 					led_on;
 				}
-				tick = v->protocolLayer->getDriver()->getTimeStamp();	
+				tick = GetSysTick_ms();	
 			}
 		}
 

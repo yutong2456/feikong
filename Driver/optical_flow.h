@@ -4,6 +4,7 @@
 
 
 extern void Optical_Usart_Init(void);
+extern float flow_time;
 
 #ifndef __DRV_ANO_OF_H
 #define __DRV_ANO_OF_H
@@ -15,11 +16,11 @@ extern void Optical_Usart_Init(void);
 typedef struct
 {
 	//
-	u8 of_update_cnt;//¹âÁ÷Êý¾Ý¸üÐÂ¼ÆÊý¡£
-	u8 alt_update_cnt;//¸ß¶ÈÊý¾Ý¸üÐÂ¼ÆÊý¡£
+	u8 of_update_cnt;//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý¸ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½
+	u8 alt_update_cnt;//ï¿½ß¶ï¿½ï¿½ï¿½ï¿½Ý¸ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½
 	//
-	u8 link_sta;//Á¬½Ó×´Ì¬£º0£¬Î´Á¬½Ó¡£1£¬ÒÑÁ¬½Ó¡£
-	u8 work_sta;//¹¤×÷×´Ì¬£º0£¬Òì³£¡£1£¬Õý³£
+	u8 link_sta;//ï¿½ï¿½ï¿½ï¿½×´Ì¬ï¿½ï¿½0ï¿½ï¿½Î´ï¿½ï¿½ï¿½Ó¡ï¿½1ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¡ï¿½
+	u8 work_sta;//ï¿½ï¿½ï¿½ï¿½×´Ì¬ï¿½ï¿½0ï¿½ï¿½ï¿½ì³£ï¿½ï¿½1ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//
 	u8 of_quality;
 	//
@@ -52,12 +53,12 @@ typedef struct
 
 }_ano_of_st;
 
-//·É¿Ø×´Ì¬
+//ï¿½É¿ï¿½×´Ì¬
 
 
-//==Êý¾ÝÉùÃ÷
+//==ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 extern _ano_of_st ano_of;
-//==º¯ÊýÉùÃ÷
+//==ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 //static
 static void optical_data_analysis(uint8_t *data,uint8_t len);
 void AnoOF_GetOneByte(uint8_t data);

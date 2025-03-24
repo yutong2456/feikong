@@ -90,9 +90,10 @@ typedef struct _Flow
 	uint16_t TAR_ALT;	                                        //目标高度
 	int16_t  ALT_RATE_OF_CHANGE;  							  	//最近两次测距（测高）差，即高度变化
 	float DISTANCE_X0;	
-	float DISTANCE_Y0;	
-	float DISTANCE_X;    									  	//修正速度*时间获得的水平x方向位移，单位是cm
-	float DISTANCE_Y;	                                        //修正速度*时间获得的水平y方向位移，单位是cm
+	float DISTANCE_Y0;
+	//注意，该变量在中断和主循环中都会更改，因此:在主循环中更改时需要屏蔽中断,需要声明为volatile	
+	volatile float DISTANCE_X;    									  	//修正速度*时间获得的水平x方向位移，单位是cm
+	volatile float DISTANCE_Y;	                                        //修正速度*时间获得的水平y方向位移，单位是cm
 	
 	float DIS_x_last;   									  	//X、Y轴的速度积分值（单纯积分，仅供参考，单位厘米，-32768~+32767 循环），上次值
 	float DIS_y_last;	
@@ -109,8 +110,8 @@ typedef struct _Flow
 	
 	
 	
-	float DX;  //X、Y轴的光流信息，对应融合的移动的速度（地面速度,单位：厘米/秒）；
-	float DY;
+
+	//从光流解析到的原始数据
 	int16_t DX_0; //X、Y轴的光流信息，像素移动速率，单位：像素/20毫秒
 	int16_t DY_0;
 	int16_t DX_1; //X、Y轴的光流信息，地面速度,单位：厘米/秒，噪声大，不用于控制
@@ -119,6 +120,9 @@ typedef struct _Flow
 	int16_t DY_2;
 	int16_t DX_FIX; //修正后的DX_2，DY_2，适用于积分计算（地面速度,单位：厘米/秒）； 
 	int16_t DY_FIX;
+    //DX_2，DY_2经过巴特沃斯滤波后的数值，在代码中用来积分和速度环控制
+	float DX;     
+	float DY;
 	
 	int8_t QUALITY;
 	int16_t INTEG_Y;

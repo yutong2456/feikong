@@ -109,35 +109,38 @@ void Loop_Task(void)
     #elif USE_VOFAMONITOR  
 
    /*------------------------------------------PID_X----------------------------------------------------------------*/                                            
-//     vofa.sendData<float>((float)Pid_position_x.Current,
-//                 (float)Pid_position_x.Out, 
-//                 (float)Pid_speed_x.Current,
-//                 (float)Flow.TAR_ANGLE_PITCH, //Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out * xy_divisor，真正给到姿态环的输出
-//    /*------------------------------------------PID_Y----------------------------------------------------------------*/  
-//     // vofa.sendData(
-//         (float)Pid_position_y.Current,
-//         (float)Pid_position_y.Out, 
-//         (float)Pid_speed_y.Current,
-//         (float)Flow.TAR_ANGLE_ROLL, //Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出
-//    /*------------------------------------------PID_Z----------------------------------------------------------------*/  
-//     // vofa.sendData<float>(
-//          (float)Pid_position_z.Current,
-//          (float)Pid_position_z.Target,
-//          (float)Flow.TAR_SPEED_Z,   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出
-//          (float) rc_data.pitch,
-//          (float) rc_data.roll,
-//          (float) rc_data.throttle      
+    vofa.sendData<float>((float)Pid_position_x.Current,
+                (float)Pid_position_x.Out, 
+                (float)Pid_speed_x.Current,
+                (float)Flow.TAR_ANGLE_PITCH, //Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out * xy_divisor，真正给到姿态环的输出
+   /*------------------------------------------PID_Y----------------------------------------------------------------*/  
+    // vofa.sendData(
+        (float)Pid_position_y.Current,
+        (float)Pid_position_y.Out, 
+        (float)Pid_speed_y.Current,
+        (float)Flow.TAR_ANGLE_ROLL, //Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出
+   /*------------------------------------------PID_Z----------------------------------------------------------------*/  
+    // vofa.sendData<float>(
+         (float)Pid_position_z.Current,
+         (float)Pid_position_z.Target,
+         (float)Flow.TAR_SPEED_Z,   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出
+        //  (float) rc_data.pitch,
+        //  (float) rc_data.roll,
+        //  (float) rc_data.throttle    
+        flow_time,
+        flow_time*Flow.DX,
+        flow_time*Flow.DY
    /*------------------------------------------光流----------------------------------------------------------------*/  
-       vofa.sendData<float>(Flow.ALT,
-               Flow.DX_2,
-               Flow.DY_2,
-               Flow.DX_FIX,
-               Flow.DY_FIX,
-               Flow.DX,  //二阶低通滤波之后的光流速度
-               Flow.DY,
-                (float) rc_data.pitch,
-                (float) rc_data.roll,
-                (float) rc_data.throttle
+    //    vofa.sendData<float>(Flow.ALT,
+    //            Flow.DX_2,
+    //            Flow.DY_2,
+    //            Flow.DX_FIX,
+    //            Flow.DY_FIX,
+    //            Flow.DX,  //二阶低通滤波之后的光流速度
+    //            Flow.DY,
+    //             (float) rc_data.pitch,
+    //             (float) rc_data.roll,
+    //             (float) rc_data.throttle
 
             //  float debug_t = v->protocolLayer->getDriver()->getTimeStamp();
             // //debug验证滤波器

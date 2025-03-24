@@ -59,7 +59,7 @@ PlatformManager*a = new PlatformManager();
 OpenProtocol* b = new (std::nothrow)OpenProtocol(a, 0, 0);
 int main()
 {
-	delay_nms(10000);
+	delay_nms(20000);
     uint8_t runOnce = 1;
 	SystickConfig();
 
