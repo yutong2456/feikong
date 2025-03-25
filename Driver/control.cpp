@@ -167,10 +167,10 @@ void control_task()
 			__disable_irq();
     		Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
             __enable_irq();
-			Pid_position_x.Reset_I_Term();
-			Pid_position_y.Reset_I_Term();
-			Pid_speed_x.Reset_I_Term();
-			Pid_speed_y.Reset_I_Term();
+			Pid_position_x.clean_intergral();
+			Pid_position_y.clean_intergral();
+			Pid_speed_x.clean_intergral();
+			Pid_speed_y.clean_intergral();
     	}
 
 
@@ -391,8 +391,8 @@ void calculate_position(void)
 			static bool  runOnce_flag = false; //进入刹车仅需运行一次的代码:清除定点时的积分  
 			if(runOnce_flag==false)
 			{
-				Pid_position_x.Reset_I_Term();     //清除位置误差积分
-				Pid_speed_x.Reset_I_Term();        //清除速度误差积分、
+				Pid_position_x.clean_intergral();     //清除位置误差积分
+				Pid_speed_x.clean_intergral();        //清除速度误差积分、
 				runOnce_flag=true;
 			}
 
@@ -413,8 +413,8 @@ void calculate_position(void)
 					Flow.DISTANCE_X = 0;      		   //当前位置标记为目标，水平方向距离清零
 					__enable_irq();
 					Flow.TAR_POSITION_X = 0;
-					Pid_position_x.Reset_I_Term();     //清除位置误差积分
-                    Pid_speed_x.Reset_I_Term();        //清除速度误差积分
+					Pid_position_x.clean_intergral();     //清除位置误差积分
+                    Pid_speed_x.clean_intergral();        //清除速度误差积分
                     Flow.TAR_ANGLE_PITCH=0;            //刹车完成即将退出时清除刹车速度环的输出
 
 					Flow.DIS_x_last=Flow.DIS_X;
@@ -450,8 +450,8 @@ void calculate_position(void)
 			static bool  runOnce_flag = false; //进入刹车仅需运行一次的代码:清除定点时的积分  
 			if(runOnce_flag==false)
 			{
-				Pid_position_y.Reset_I_Term();     //清除位置误差积分
-				Pid_speed_y.Reset_I_Term();        //清除速度误差积分
+				Pid_position_y.clean_intergral();     //清除位置误差积分
+				Pid_speed_y.clean_intergral();        //清除速度误差积分
 				runOnce_flag=true;
 			}
 
@@ -474,8 +474,8 @@ void calculate_position(void)
 					Flow.DISTANCE_Y = 0;      		//当前位置标记为目标，水平方向距离清零
 					__enable_irq();
 					Flow.TAR_POSITION_Y = 0;
-					Pid_position_y.Reset_I_Term();  //清除位置误差积分
-					Pid_speed_y.Reset_I_Term();     //清除速度误差积分
+					Pid_position_y.clean_intergral();  //清除位置误差积分
+					Pid_speed_y.clean_intergral();     //清除速度误差积分
 					Flow.TAR_ANGLE_ROLL=0;          //刹车完成即将退出时清除刹车速度环的输出
 
 					Flow.DIS_y_last=Flow.DIS_Y;

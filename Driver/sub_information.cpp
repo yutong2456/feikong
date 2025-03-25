@@ -62,13 +62,15 @@ void Sub_50HZ_Information_Task(void)
 		altitude_fusioned  =  v->subscribe->getValue<Telemetry::TOPIC_ALTITUDE_FUSIONED>();   //气压计融合高度,用于融合光流模块
 		status_flight      =  v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>();		  //飞行状态，起飞还是降落
 		control_device     =  v->subscribe->getValue<Telemetry::TOPIC_CONTROL_DEVICE>();      //控制模式，未用到
-		battery_info	   =  v->subscribe->getValue<Telemetry::TOPIC_BATTERY_INFO>();
+		//battery_info	   =  v->subscribe->getValue<Telemetry::TOPIC_BATTERY_INFO>();
 
 		quaternion         =  v->subscribe->getValue<Telemetry::TOPIC_QUATERNION>();	      //飞行器四元数
 		accel_body         =  v->subscribe->getValue<Telemetry::TOPIC_ACCELERATION_BODY>();
 
 		accel_body.x=(fabs(accel_body.x)<0.15)?0:100*accel_body.x;  //死区控制 统一单位 cm/s^2
 		accel_body.y=(fabs(accel_body.y)<0.15)?0:100*accel_body.y;
+		
+
 		
 		//将机架的四元数转化为欧拉角
 		yaw   = toEulerAngle((static_cast<void*>(&quaternion))).z / DEG2RAD;
@@ -194,22 +196,23 @@ static bool Sub_50HZ_Information_Init()
 {
 		if (v->getFwVersion() != Version::M100_31)
 		{	
-			// Telemetry: Subscribe freq 50 Hz
-			pkgIndex                             = 0;
-			int                  freq            = 50;
+			pkgIndex = 0;
+			int freq = 50;
 			Telemetry::TopicName topicList50Hz[] = 
 			{
-				Telemetry::TOPIC_RC ,Telemetry::TOPIC_HEIGHT_FUSION ,Telemetry::TOPIC_ALTITUDE_BAROMETER , 
-				Telemetry::TOPIC_ALTITUDE_FUSIONED,Telemetry::TOPIC_STATUS_FLIGHT,
-				Telemetry::TOPIC_CONTROL_DEVICE,Telemetry::TOPIC_QUATERNION,
+				Telemetry::TOPIC_RC ,
+				Telemetry::TOPIC_HEIGHT_FUSION ,
+				Telemetry::TOPIC_ALTITUDE_BAROMETER , 
+				Telemetry::TOPIC_ALTITUDE_FUSIONED,
+				Telemetry::TOPIC_STATUS_FLIGHT,
+				Telemetry::TOPIC_CONTROL_DEVICE,
+				Telemetry::TOPIC_QUATERNION,
 				Telemetry::TOPIC_ACCELERATION_BODY
-			};
-//				
-			int  numTopic        = sizeof(topicList50Hz) / sizeof(topicList50Hz[0]);
+			};				
+			int numTopic = sizeof(topicList50Hz) / sizeof(topicList50Hz[0]);
 			bool enableTimestamp = false;
 
-			bool pkgStatus = v->subscribe->initPackageFromTopicList(
-				pkgIndex, numTopic, topicList50Hz, enableTimestamp, freq);
+			bool pkgStatus = v->subscribe->initPackageFromTopicList( pkgIndex, numTopic, topicList50Hz, enableTimestamp, freq);
 			if (!(pkgStatus))
 			{
 				return pkgStatus;

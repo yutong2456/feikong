@@ -460,10 +460,10 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 					Flow.DIS_X = (int16_t)((data[14+j]<<8)|data[13+j]);
 					Flow.DIS_Y = (int16_t)((data[16+j]<<8)|data[15+j]);
 															
-					
 					flow_time = (v->protocolLayer->getDriver()->getTimeStamp() - last_time) * 0.001f; //ms->s
 					last_time = v->protocolLayer->getDriver()->getTimeStamp();
-
+                    
+					
 				    /* 数据融合效果一般，先注释掉 */
 					// //水平方向数据融合
 					// Flow.V_fusion_x=data_fusion_x.update_velocity(Flow.DX_FIX,accel_ground.x,flow_time);

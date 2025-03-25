@@ -53,8 +53,8 @@ static void Timer1Config()
 		TIM_TimeBaseInit(TIM1, &TIM_TimeBaseInitStructure);
 
 		NVIC_InitStructure.NVIC_IRQChannel                   = TIM1_UP_TIM10_IRQn;
-		NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 3;
-		NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 3;
+		NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 4;
+		NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0;
 		NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
 		NVIC_Init(&NVIC_InitStructure);
 
@@ -78,14 +78,14 @@ static void Timer2Config()
 		TIM_TimeBaseInit(TIM2, &TIM_TimeBaseInitStructure);
 
 		NVIC_InitStructure.NVIC_IRQChannel                   = TIM2_IRQn;
-		NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 2;
-		NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 3;
+		NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 1;
+		NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0;
 		NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
 		NVIC_Init(&NVIC_InitStructure);
 
 		TIM_ClearFlag(TIM2, TIM_FLAG_Update);
 		TIM_ITConfig(TIM2, TIM_IT_Update, ENABLE);
-		TIM_Cmd(TIM2, ENABLE);
+		TIM_Cmd(TIM2, DISABLE);
 }
 
 //1s
@@ -111,7 +111,7 @@ static void Timer4Config()
 	
 	//4.���ö�ʱ���ж����ȼ�
 	NVIC_InitStructure.NVIC_IRQChannel = TIM4_IRQn;//��ʱ���ж�ͨ��
-	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority=2;//��ռ���ȼ�
+	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority=3;//��ռ���ȼ�
 	NVIC_InitStructure.NVIC_IRQChannelSubPriority =3;		//�����ȼ�
 	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;			//IRQͨ��ʹ��
 	NVIC_Init(&NVIC_InitStructure);	
@@ -153,46 +153,55 @@ void delay_nms(uint16_t time)
 * @param  None
 * @retval current tick.
 */
-uint64_t GetSysTick_us(void)
-{
-	  // 先读一遍update_cnt,再读一遍定时器计数值，再读一遍update_cnt，如果两次cnt不一样，
-	// 则表示中途进过一次定时器中断，timer_cnt归零过一次，不能确保此时计数值timer_cnt
-	// 对应的是哪一个update_cnt，需要重新读取一次timer_cnt，并按照这个新的来计算当前
-	// 系统时间。
-    TIM_ITConfig(TIM2, TIM_IT_Update, DISABLE);
-    uint32_t update_cnt = SystemTimerCnt;
-    TIM_ITConfig(TIM2, TIM_IT_Update, ENABLE);
+// uint64_t GetSysTick_us(void)
+// {
+// 	  // 先读一遍update_cnt,再读一遍定时器计数值，再读一遍update_cnt，如果两次cnt不一样，
+// 	// 则表示中途进过一次定时器中断，timer_cnt归零过一次，不能确保此时计数值timer_cnt
+// 	// 对应的是哪一个update_cnt，需要重新读取一次timer_cnt，并按照这个新的来计算当前
+// 	// 系统时间。
+//     TIM_ITConfig(TIM2, TIM_IT_Update, DISABLE);
+//     uint32_t update_cnt = SystemTimerCnt;
+//     TIM_ITConfig(TIM2, TIM_IT_Update, ENABLE);
 
-    uint32_t timer_cnt = TIM2->CNT;
+//     uint32_t timer_cnt = TIM2->CNT;
 
-    TIM_ITConfig(TIM2, TIM_IT_Update, DISABLE);
-    uint32_t update_cnt_confirm = SystemTimerCnt;
-    TIM_ITConfig(TIM2, TIM_IT_Update, ENABLE);
+//     TIM_ITConfig(TIM2, TIM_IT_Update, DISABLE);
+//     uint32_t update_cnt_confirm = SystemTimerCnt;
+//     TIM_ITConfig(TIM2, TIM_IT_Update, ENABLE);
 
-    if (update_cnt == update_cnt_confirm)
-    {
-        return update_cnt * (TIM2->ARR) + timer_cnt;
-    }
-    else
-    {
-        // 如果两次获取到的溢出次数不一样，证明中间经历过一次溢出，
-        // 不能确定定时器计数值对应的是溢出前获取的还是溢出
-        // 后获取的，因此重新取一次，这次一定是对应溢出后的定时器计数值。
-		uint32_t timer_cnt_confirm = TIM2->CNT;
-        return update_cnt_confirm * (TIM2->ARR) + timer_cnt_confirm;
-    }
-}
+//     if (update_cnt == update_cnt_confirm)
+//     {
+//         return update_cnt * (TIM2->ARR+1) + timer_cnt;
+//     }
+//     else
+//     {
+//         // 如果两次获取到的溢出次数不一样，证明中间经历过一次溢出，
+//         // 不能确定定时器计数值对应的是溢出前获取的还是溢出
+//         // 后获取的，因此重新取一次，这次一定是对应溢出后的定时器计数值。
+// 		uint32_t timer_cnt_confirm = TIM2->CNT;
+//         return update_cnt_confirm * (TIM2->ARR+1) + timer_cnt_confirm;
+//     }
+// }
+
+// uint64_t GetSysTick_ms(void)
+// {
+// 	return GetSysTick_us()/1000; //ms
+// }
 
 uint64_t GetSysTick_ms(void)
 {
-	return GetSysTick_us()/1000; //ms
+	return tick;
+}
+uint64_t GetSysTick_us(void)
+{
+	return tick*1000;
 }
 
 #ifdef __cplusplus
 extern "C" {
 #endif //__cplusplus
 
-//维护一个ms级时基，目前使用us级时基代替
+//维护一个ms级时基
 void SysTick_Handler(void)
 {
 		if (tick > 4233600000ll) // 49 days non-reset would cost a tick reset.

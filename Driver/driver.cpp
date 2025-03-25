@@ -68,7 +68,6 @@ void Underlying_initialization()
     //	IWDG_Init();
 
 }
-uint64_t tick_us;
 void Loop_Task(void)
 {
     static uint64_t tick[8] = { 0 };
@@ -128,8 +127,11 @@ void Loop_Task(void)
         //  (float) rc_data.roll,
         //  (float) rc_data.throttle    
         flow_time,
-        flow_time*Flow.DX,
-        flow_time*Flow.DY
+        //flow_time*Flow.DX,
+        //flow_time*Flow.DY,
+
+        v->protocolLayer->getDriver()->getTimeStamp()
+
    /*------------------------------------------光流----------------------------------------------------------------*/  
     //    vofa.sendData<float>(Flow.ALT,
     //            Flow.DX_2,
@@ -197,27 +199,27 @@ static void Nvic_Init()
     NVIC_InitTypeDef NVIC_InitStructure_USART1;
     NVIC_InitStructure_USART1.NVIC_IRQChannel                   = USART1_IRQn;
     NVIC_InitStructure_USART1.NVIC_IRQChannelCmd                = ENABLE;
-    NVIC_InitStructure_USART1.NVIC_IRQChannelPreemptionPriority = 0X00;
-    NVIC_InitStructure_USART1.NVIC_IRQChannelSubPriority        = 0X00;
+    NVIC_InitStructure_USART1.NVIC_IRQChannelPreemptionPriority = 0;
+    NVIC_InitStructure_USART1.NVIC_IRQChannelSubPriority        = 0;
     NVIC_Init(&NVIC_InitStructure_USART1);
 
     NVIC_InitTypeDef NVIC_InitStructure_USART3;
-    NVIC_InitStructure_USART3.NVIC_IRQChannelPreemptionPriority = 0X03;
-    NVIC_InitStructure_USART3.NVIC_IRQChannelSubPriority        = 0X00;
+    NVIC_InitStructure_USART3.NVIC_IRQChannelPreemptionPriority = 3;
+    NVIC_InitStructure_USART3.NVIC_IRQChannelSubPriority        = 0;
     NVIC_InitStructure_USART3.NVIC_IRQChannel                   = USART3_IRQn;
     NVIC_InitStructure_USART3.NVIC_IRQChannelCmd                = ENABLE;
     NVIC_Init(&NVIC_InitStructure_USART3);
 
     NVIC_InitTypeDef NVIC_InitStructure_UART4;
-    NVIC_InitStructure_UART4.NVIC_IRQChannelPreemptionPriority = 0X02;
-    NVIC_InitStructure_UART4.NVIC_IRQChannelSubPriority        = 0X00;
+    NVIC_InitStructure_UART4.NVIC_IRQChannelPreemptionPriority = 2;
+    NVIC_InitStructure_UART4.NVIC_IRQChannelSubPriority        = 0;
     NVIC_InitStructure_UART4.NVIC_IRQChannel                   = UART4_IRQn;
     NVIC_InitStructure_UART4.NVIC_IRQChannelCmd                = ENABLE;
     NVIC_Init(&NVIC_InitStructure_UART4);
 
     NVIC_InitTypeDef NVIC_InitStructure_USART6;
-    NVIC_InitStructure_USART6.NVIC_IRQChannelPreemptionPriority = 0X01;
-    NVIC_InitStructure_USART6.NVIC_IRQChannelSubPriority        = 0X00;
+    NVIC_InitStructure_USART6.NVIC_IRQChannelPreemptionPriority = 1;
+    NVIC_InitStructure_USART6.NVIC_IRQChannelSubPriority        = 0;
     NVIC_InitStructure_USART6.NVIC_IRQChannel                   = USART6_IRQn;
     NVIC_InitStructure_USART6.NVIC_IRQChannelCmd                = ENABLE;
     NVIC_Init(&NVIC_InitStructure_USART6);
