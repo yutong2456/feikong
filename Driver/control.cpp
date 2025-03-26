@@ -22,8 +22,8 @@ float position_x_d= 0   ; //0;//0.000002;//0.015*0.001*0.7;
 float position_x_imax=0 ; //5;
 float position_x_outmax=15 ;     //25 ;       //15;  //20;                                13.5->15  ->10 ->14
 
-float speed_x_p=0.1;         //0.11   ;    //0.16;//0.3;//0.12;//0.15//0.3                      ->0.16->0.14->0.13
-float speed_x_i= 0.04;          //40;                                                  ->40  ->50  ->
+float speed_x_p=0.12;         //0.11   ;    //0.16;//0.3;//0.12;//0.15//0.3                      ->0.16->0.14->0.13
+float speed_x_i= 0.05;          //40;                                                  ->40  ->50  ->
 float speed_x_d=   0;      //0;//0.022*0.001;//0.000032;//0.000045;//0;           
 float speed_x_imax=  1.2;     //1;                                                ->1   ->1.5 ->
 float speed_x_outmax= 4 ;        //4;    //6;                                                 ->3   ->5   ->
@@ -98,10 +98,10 @@ void pid_config()
     
 	/* 双轴速度环 */
 	Pid_speed_x.SetPIDParam(speed_x_p,speed_x_i,speed_x_d,speed_x_imax,speed_x_outmax);
-	Pid_speed_x.I_SeparThresh=20;             
+	Pid_speed_x.I_SeparThresh=40;             
 	                                          
 	Pid_speed_y.SetPIDParam(speed_y_p,speed_y_i,speed_y_d,speed_y_imax,speed_y_outmax);
-	Pid_speed_y.I_SeparThresh=20;
+	Pid_speed_y.I_SeparThresh=40;
 	
 }
 

@@ -14,8 +14,8 @@ static uint8_t rx_data[RX_BUF_NUM];
 #define v4 1
 
 MeanFilter<5> height_filter; //高度滤波器
-SecondOrderButterworthLPF vx_lpf(10, 250); //x方向光流速度滤波器，截止频率15Hz，采样频率50Hz
-SecondOrderButterworthLPF vy_lpf(10, 250); //y方向光流速度滤波器，截止频率15Hz，采样频率50Hz
+SecondOrderButterworthLPF vx_lpf(20, 250); //x方向光流速度滤波器，截止频率15Hz，采样频率250Hz
+SecondOrderButterworthLPF vy_lpf(20, 250); //y方向光流速度滤波器，截止频率15Hz，采样频率250Hz
 
 void Optical_Usart_Init(void)
 {
@@ -449,13 +449,17 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 					//获取原始数据
 					Flow.DX_2 = (int16_t)((data[6+j]<<8)|data[5+j]);						
 					Flow.DY_2 = (int16_t)((data[8+j]<<8)|data[7+j]);
-					//滤波赋值给DX,DY
-					Flow.DX=vx_lpf.f((float)Flow.DX_2);
-					Flow.DY=vy_lpf.f((float)Flow.DY_2);
+					// //滤波赋值给DX,DY
+					// Flow.DX=vx_lpf.f((float)Flow.DX_2);
+					// Flow.DY=vy_lpf.f((float)Flow.DY_2);
 
 					
 					Flow.DX_FIX =  (int16_t)((data[10+j]<<8)|data[9+j]);
 					Flow.DY_FIX =(int16_t)((data[12+j]<<8)|data[11+j]);
+
+					//滤波赋值给DX,DY
+					Flow.DX=vx_lpf.f((float)Flow.DX_FIX);
+					Flow.DY=vy_lpf.f((float)Flow.DY_FIX);
 
 					Flow.DIS_X = (int16_t)((data[14+j]<<8)|data[13+j]);
 					Flow.DIS_Y = (int16_t)((data[16+j]<<8)|data[15+j]);
