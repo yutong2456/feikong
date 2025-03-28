@@ -7,6 +7,8 @@ extern void Underlying_initialization();
 extern void Loop_Task();
 
 void HardFault_Handler(void);
+extern "C" void HardFault_Handler_C(uint32_t* stack_frame);
+
 extern float g_vx;
 extern float g_vy;
 

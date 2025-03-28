@@ -3,7 +3,7 @@
 #include "main.h"
 #include <math.h>
 #include "SecondButterworthLPF.h"
-
+#include "global_variable.h"
 
 #ifdef PID_pid
 bool auto_success_flag =false;
@@ -12,40 +12,39 @@ bool Fixed_point_flag=false;  //定点锁敌标志位，用于锁住敌人，消
 static bool sdk_mode = 0;     //是否进入二次开发代码标志，ture时获取控制权，false时释放控制权
 float last_current_x[50];     //用于存储最近50次的x方向光流反馈值
 float last_current_y[50];     //用于存储最近50次的y方向光流反馈值
-//1-1.15-0
-//1-0-0.015*0.001
-//1.5-1.0-0.015*0.001
-//1.5-1.0-0.015*0.001
-float position_x_p=1.3;    //2 ;         //2.4;    //2.5;//1.6;//1.0*0.7;//3;//1;      2.5 ->2.4 ->1.3->
-float position_x_i= 0 ;    //50;//0.8;//1.2*0.7;//0.0004;//0;
-float position_x_d= 0   ; //0;//0.000002;//0.015*0.001*0.7;
-float position_x_imax=0 ; //5;
-float position_x_outmax=15 ;     //25 ;       //15;  //20;                                13.5->15  ->10 ->14
 
-float speed_x_p=0.12;         //0.11   ;    //0.16;//0.3;//0.12;//0.15//0.3                      ->0.16->0.14->0.13
-float speed_x_i= 0.05;          //40;                                                  ->40  ->50  ->
-float speed_x_d=   0;      //0;//0.022*0.001;//0.000032;//0.000045;//0;           
-float speed_x_imax=  1.2;     //1;                                                ->1   ->1.5 ->
-float speed_x_outmax= 4 ;        //4;    //6;                                                 ->3   ->5   ->
+// float position_x_p=1;    //2 ;         //2.4;    //2.5;//1.6;//1.0*0.7;//3;//1;      2.5 ->2.4 ->1.3->1(1.3是有云台无弹丸)
+// float position_x_i= 0 ;    //50;//0.8;//1.2*0.7;//0.0004;//0;
+// float position_x_d= 0   ; //0;//0.000002;//0.015*0.001*0.7;
+// float position_x_imax=0 ; //5;
+// float position_x_outmax=15 ;     //25 ;       //15;  //20;                                13.5->15  ->10 ->14
 
-//posi p = 3;i = 0.0004(speed p = 0.12;d = 0)
-float position_y_p=1.5;//1.65;//1.0*0.7;//3;//1;
-float position_y_i=0;//0.85;//1.2*0.7;//0.0004;//速度p=0.12d=0的情况//0;
-float position_y_d=0;//0.015*0.001*0.7;
-float position_y_imax=0;
-float position_y_outmax=15;
+// float speed_x_p=0.12;         //0.11   ;    //0.16;//0.3;//0.12;//0.15//0.3                      ->0.16->0.14->0.13
+// float speed_x_i= 0.05;          //40;                                                  ->40  ->50  ->
+// float speed_x_d=   0;      //0;//0.022*0.001;//0.000032;//0.000045;//0;           
+// float speed_x_imax=  1.2;     //1;                                                ->1   ->1.5 ->
+// float speed_x_outmax= 4 ;        //4;    //6;                                                 ->3   ->5   ->
 
-float speed_y_p=0.1;//0.22;//0.3;//0.12;//0.15
-float speed_y_i=0.04;
-float speed_y_d=0;//0.0000001;//0.032*0.001;//0.000032;//0.000045;//0;//上位机调参出来此处要乘0.001！
-float speed_y_imax=1.8;
-float speed_y_outmax=4;
+// //posi p = 3;i = 0.0004(speed p = 0.12;d = 0)
+// float position_y_p=1.5;//1.65;//1.0*0.7;//3;//1;
+// float position_y_i=0;//0.85;//1.2*0.7;//0.0004;//速度p=0.12d=0的情况//0;
+// float position_y_d=0;//0.015*0.001*0.7;
+// float position_y_imax=0;
+// float position_y_outmax=15;
 
-float position_z_p=0.03;
-float position_z_i=0;
-float position_z_d=0;
-float position_z_imax=0;
-float position_z_outmax=1;
+// float speed_y_p=0.1;//0.22;//0.3;//0.12;//0.15
+// float speed_y_i=0.04;
+// float speed_y_d=0;//0.0000001;//0.032*0.001;//0.000032;//0.000045;//0;//上位机调参出来此处要乘0.001！
+// float speed_y_imax=1.8;
+// float speed_y_outmax=4;
+
+// float position_z_p=0.03;
+// float position_z_i=0;
+// float position_z_d=0;
+// float position_z_imax=0;
+// float position_z_outmax=1;
+
+PID_Parameter_ClassDef PID_Param;
 
 bool is_pitch_roll_0 = false;
 
@@ -64,6 +63,7 @@ myPID  Pid_position_z ;//= {  0.020 , 0 , 0    , 0  , 10.0       };
 myPID  Pid_speed_x ;//   = {  0.12  , 0 , 0.05 , 0  , 60.0 , 15.0};
 myPID  Pid_speed_y  ;//  = {  0.12  , 0 , 0.05 , 0  , 60.0 , 15.0};
 
+
 bool autoflighting = false; //自动飞行标志位
 bool armMotors = false;     
 bool takeoff = false;
@@ -76,9 +76,9 @@ bool flowTruth_y=true;
 
 
 float FeedForward = -0.05;  
-
 void pid_config()
 {   
+	
 	/* 配置PID时钟，用于PID积分微分运算等 */
 	static bool runOnce_flag=false;
 	if(runOnce_flag==false)
@@ -90,18 +90,35 @@ void pid_config()
 		Pid_speed_x.getMicroTick_regist(GetSysTick_us);
 		Pid_speed_y.getMicroTick_regist(GetSysTick_us);
 	}
+	/* 带云台无弹丸13kg */
+	// Pid_position_x.SetPIDParam(PID_Param.kg_13[Index_X].P,PID_Param.kg_13[Index_X].I,PID_Param.kg_13[Index_X].D,PID_Param.kg_13[Index_X].I_Max,PID_Param.kg_13[Index_X].OutMax);
+	// Pid_position_y.SetPIDParam(PID_Param.kg_13[Index_Y].P,PID_Param.kg_13[Index_Y].I,PID_Param.kg_13[Index_Y].D,PID_Param.kg_13[Index_Y].I_Max,PID_Param.kg_13[Index_Y].OutMax);
+	// Pid_position_z.SetPIDParam(PID_Param.kg_13[Index_Z].P,PID_Param.kg_13[Index_Z].I,PID_Param.kg_13[Index_Z].D,PID_Param.kg_13[Index_Z].I_Max,PID_Param.kg_13[Index_Z].OutMax);
+	// Pid_speed_x.SetPIDParam(PID_Param.kg_13[Index_Vx].P,PID_Param.kg_13[Index_Vx].I,PID_Param.kg_13[Index_Vx].D,PID_Param.kg_13[Index_Vx].I_Max,PID_Param.kg_13[Index_Vx].OutMax);
+	// Pid_speed_y.SetPIDParam(PID_Param.kg_13[Index_Vy].P,PID_Param.kg_13[Index_Vy].I,PID_Param.kg_13[Index_Vy].D,PID_Param.kg_13[Index_Vy].I_Max,PID_Param.kg_13[Index_Vy].OutMax);
+	// Pid_speed_x.I_SeparThresh= PID_Param.kg_13[Index_Vx].I_SeparThresh; 
+	// Pid_speed_y.I_SeparThresh= PID_Param.kg_13[Index_Vy].I_SeparThresh;   
 
-	/* 三轴位置环 */
-	Pid_position_x.SetPIDParam(position_x_p,position_x_i,position_x_d,position_x_imax,position_x_outmax);
-	Pid_position_y.SetPIDParam(position_y_p,position_y_i,position_y_d,position_y_imax,position_y_outmax);
-	Pid_position_z.SetPIDParam(position_z_p,position_z_i,position_z_d,position_z_imax,position_z_outmax);
-    
-	/* 双轴速度环 */
-	Pid_speed_x.SetPIDParam(speed_x_p,speed_x_i,speed_x_d,speed_x_imax,speed_x_outmax);
-	Pid_speed_x.I_SeparThresh=40;             
-	                                          
-	Pid_speed_y.SetPIDParam(speed_y_p,speed_y_i,speed_y_d,speed_y_imax,speed_y_outmax);
-	Pid_speed_y.I_SeparThresh=40;
+	/* 带云台1000弹丸16kg */
+	Pid_position_x.SetPIDParam(PID_Param.kg_16[Index_X].P,PID_Param.kg_16[Index_X].I,PID_Param.kg_16[Index_X].D,PID_Param.kg_16[Index_X].I_Max,PID_Param.kg_16[Index_X].OutMax);
+	Pid_position_y.SetPIDParam(PID_Param.kg_16[Index_Y].P,PID_Param.kg_16[Index_Y].I,PID_Param.kg_16[Index_Y].D,PID_Param.kg_16[Index_Y].I_Max,PID_Param.kg_16[Index_Y].OutMax);
+	Pid_position_z.SetPIDParam(PID_Param.kg_16[Index_Z].P,PID_Param.kg_16[Index_Z].I,PID_Param.kg_16[Index_Z].D,PID_Param.kg_16[Index_Z].I_Max,PID_Param.kg_16[Index_Z].OutMax);
+	Pid_speed_x.SetPIDParam(PID_Param.kg_16[Index_Vx].P,PID_Param.kg_16[Index_Vx].I,PID_Param.kg_16[Index_Vx].D,PID_Param.kg_16[Index_Vx].I_Max,PID_Param.kg_16[Index_Vx].OutMax);
+	Pid_speed_y.SetPIDParam(PID_Param.kg_16[Index_Vy].P,PID_Param.kg_16[Index_Vy].I,PID_Param.kg_16[Index_Vy].D,PID_Param.kg_16[Index_Vy].I_Max,PID_Param.kg_16[Index_Vy].OutMax);
+	Pid_speed_x.I_SeparThresh= PID_Param.kg_16[Index_Vx].I_SeparThresh; 
+	Pid_speed_y.I_SeparThresh= PID_Param.kg_16[Index_Vy].I_SeparThresh; 
+
+    /* 带云台1300弹丸17kg */
+	// Pid_position_x.SetPIDParam(PID_Param.kg_17[Index_X].P,PID_Param.kg_17[Index_X].I,PID_Param.kg_17[Index_X].D,PID_Param.kg_17[Index_X].I_Max,PID_Param.kg_17[Index_X].OutMax);
+	// Pid_position_y.SetPIDParam(PID_Param.kg_17[Index_Y].P,PID_Param.kg_17[Index_Y].I,PID_Param.kg_17[Index_Y].D,PID_Param.kg_17[Index_Y].I_Max,PID_Param.kg_17[Index_Y].OutMax);
+	// Pid_position_z.SetPIDParam(PID_Param.kg_17[Index_Z].P,PID_Param.kg_17[Index_Z].I,PID_Param.kg_17[Index_Z].D,PID_Param.kg_17[Index_Z].I_Max,PID_Param.kg_17[Index_Z].OutMax);
+	// Pid_speed_x.SetPIDParam(PID_Param.kg_17[Index_Vx].P,PID_Param.kg_17[Index_Vx].I,PID_Param.kg_17[Index_Vx].D,PID_Param.kg_17[Index_Vx].I_Max,PID_Param.kg_17[Index_Vx].OutMax);
+	// Pid_speed_y.SetPIDParam(PID_Param.kg_17[Index_Vy].P,PID_Param.kg_17[Index_Vy].I,PID_Param.kg_17[Index_Vy].D,PID_Param.kg_17[Index_Vy].I_Max,PID_Param.kg_17[Index_Vy].OutMax);
+	// Pid_speed_x.I_SeparThresh= PID_Param.kg_17[Index_Vx].I_SeparThresh; 
+	// Pid_speed_y.I_SeparThresh= PID_Param.kg_17[Index_Vy].I_SeparThresh; 
+	
+
+
 	
 }
 

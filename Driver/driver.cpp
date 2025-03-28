@@ -18,6 +18,7 @@ static void Nvic_Init();
 static void IWDG_Init();
 float g_vx;
 float g_vy;
+uint16_t sysReset_cout;
 
 // float debug_signal_vave_orign,f1,max1;
 // float debug_signal_vave_noise,f2,max2;
@@ -108,41 +109,41 @@ void Loop_Task(void)
     #elif USE_VOFAMONITOR  
 
    /*------------------------------------------PID_X----------------------------------------------------------------*/                                            
-//     vofa.sendData<float>((float)Pid_position_x.Current,
-//                 (float)Pid_position_x.Out, 
-//                 (float)Pid_speed_x.Current,
-//                 (float)Flow.TAR_ANGLE_PITCH, //Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out * xy_divisor，真正给到姿态环的输出
-//    /*------------------------------------------PID_Y----------------------------------------------------------------*/  
-//     // vofa.sendData(
-//         (float)Pid_position_y.Current,
-//         (float)Pid_position_y.Out, 
-//         (float)Pid_speed_y.Current,
-//         (float)Flow.TAR_ANGLE_ROLL, //Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出
-//    /*------------------------------------------PID_Z----------------------------------------------------------------*/  
-//     // vofa.sendData<float>(
-//          (float)Pid_position_z.Current,
-//          (float)Pid_position_z.Target,
-//          (float)Flow.TAR_SPEED_Z,   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出
-//         //  (float) rc_data.pitch,
-//         //  (float) rc_data.roll,
-//         //  (float) rc_data.throttle    
-//         flow_time,
-//         //flow_time*Flow.DX,
-//         //flow_time*Flow.DY,
+    vofa.sendData<float>((float)Pid_position_x.Current,
+                (float)Pid_position_x.Out, 
+                (float)Pid_speed_x.Current,
+                (float)Flow.TAR_ANGLE_PITCH, //Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out * xy_divisor，真正给到姿态环的输出
+   /*------------------------------------------PID_Y----------------------------------------------------------------*/  
+    // vofa.sendData(
+        (float)Pid_position_y.Current,
+        (float)Pid_position_y.Out, 
+        (float)Pid_speed_y.Current,
+        (float)Flow.TAR_ANGLE_ROLL, //Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出
+   /*------------------------------------------PID_Z----------------------------------------------------------------*/  
+    // vofa.sendData<float>(
+         (float)Pid_position_z.Current,
+         (float)Pid_position_z.Target,
+         (float)Flow.TAR_SPEED_Z,   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出
+        //  (float) rc_data.pitch,
+        //  (float) rc_data.roll,
+        //  (float) rc_data.throttle, 
+         Flow.DX_FIX,
+         Flow.DY_FIX
+        
 
 //         v->protocolLayer->getDriver()->getTimeStamp()
 
    /*------------------------------------------光流----------------------------------------------------------------*/  
-       vofa.sendData<float>(Flow.ALT,
-               Flow.DX_2,
-               Flow.DY_2,
-               Flow.DX_FIX,
-               Flow.DY_FIX,
-               Flow.DX,  //二阶低通滤波之后的光流速度
-               Flow.DY,
-                (float) rc_data.pitch,
-                (float) rc_data.roll,
-                (float) rc_data.throttle
+    //    vofa.sendData<float>(Flow.ALT,
+    //            Flow.DX_2,
+    //            Flow.DY_2,
+    //            Flow.DX_FIX,
+    //            Flow.DY_FIX,
+    //            Flow.DX,  //二阶低通滤波之后的光流速度
+    //            Flow.DY,
+    //             (float) rc_data.pitch,
+    //             (float) rc_data.roll,
+    //             (float) rc_data.throttle
 
             //  float debug_t = v->protocolLayer->getDriver()->getTimeStamp();
             // //debug验证滤波器
@@ -231,3 +232,28 @@ static void IWDG_Init() // 640ms
     IWDG_SetReload(200);                          // 写入RLR
     IWDG_Enable();                                // KR写入0xCCCC
 }
+
+
+//如果进入硬件错误中断的处理方式:
+// __attribute__((naked)) void HardFault_Handler(void)
+// {
+//     __attribute__((naked)) void HardFault_Handler(void)
+//     {
+//         __asm volatile(
+//             "tst lr, #4\t\n"   // 检查EXC_RETURN的位2
+//             "ite eq\t\n"        // 如果为0（使用MSP）
+//             "mrseq r0, msp\t\n" // 主堆栈指针
+//             "mrsne r0, psp\t\n" // 进程堆栈指针
+//             "b HardFault_Handler_C\t\n" // 跳转到C处理函数
+//         );
+//     }
+// }
+
+// extern "C" void HardFault_Handler_C(uint32_t* stack_frame)
+// {
+//     // 1. 立即关闭所有中断
+//     __disable_irq();
+//     sysReset_cout++;
+//     NVIC_SystemReset();
+   
+// }
