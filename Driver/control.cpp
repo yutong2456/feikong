@@ -136,6 +136,17 @@ void DecomposeAngle(double alpha, double delta, double* xangle, double* yangle)
 	*yangle = -2*asin(sin(delta*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
 	*xangle = 2*asin(sin((90.0 - delta)*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
 } 
+
+// void DecomposeAngle(double alpha, double delta, double* xangle, double* yangle)
+// {
+//     double Pi = 3.1415926;
+//     double alpha_rad = alpha / 2 * Pi / 180; // 将 alpha 的一半转换为弧度
+//     double delta_rad = delta * Pi / 180;    // 将 delta 转换为弧度
+
+//     *yangle = -2 * asin(sin(delta_rad) * sin(alpha_rad)) * 180 / Pi;
+//     *xangle = 2 * asin(sin((90.0 - delta) * Pi / 180) * sin(alpha_rad)) * 180 / Pi;
+// }
+
 //onboard sdk 发送控制飞机位置指令
 void control_task()
 {    
@@ -214,7 +225,7 @@ void control_task()
     	}
 		
 		//计算射击补偿并解算
-		DecomposeAngle(GimbalData.ShootFre*FeedForward,//应朝枪口方向补偿的角度
+		DecomposeAngle(GimbalData.ShootFre*FeedForward, //应朝枪口方向补偿的角度
 									 GimbalData.DelAng, //枪口与飞控的角度差
 									 &xangle, //解算粗来的xy补偿角度
 									 &yangle); 
@@ -493,7 +504,7 @@ void calculate_position(void)
 					Flow.TAR_POSITION_Y = 0;
 					Pid_position_y.clean_intergral();  //清除位置误差积分
 					Pid_speed_y.clean_intergral();     //清除速度误差积分
-					Flow.TAR_ANGLE_ROLL=0;          //刹车完成即将退出时清除刹车速度环的输出
+					Flow.TAR_ANGLE_ROLL=0;             //刹车完成即将退出时清除刹车速度环的输出
 
 					Flow.DIS_y_last=Flow.DIS_Y;
 					last_rc_roll_y = false;

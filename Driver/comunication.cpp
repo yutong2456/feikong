@@ -127,7 +127,7 @@ static void Uart4_Config(void)
 			;
 }
 
-
+//串口3和云台板通信
 static void Usart3_Config(void)
 {
 		Usart3_Gpio_Config();
@@ -139,9 +139,9 @@ static void Usart3_Config(void)
 		USART_InitStructure.USART_WordLength = USART_WordLength_8b;
 		USART_InitStructure.USART_StopBits   = USART_StopBits_1;
 		USART_InitStructure.USART_Parity     = USART_Parity_No;
-		USART_InitStructure.USART_HardwareFlowControl =
-			USART_HardwareFlowControl_None;
-		USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;
+		USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None;
+		// USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;
+		USART_InitStructure.USART_Mode = USART_Mode_Tx;
 		USART_Init(USART3, &USART_InitStructure);
 		#if USE_OPENLOG
 			USART_ITConfig(USART3, USART_IT_IDLE, ENABLE);
@@ -152,9 +152,7 @@ static void Usart3_Config(void)
 	
 		USART_Cmd(USART3, ENABLE);
 	
-
-		while (USART_GetFlagStatus(USART3, USART_FLAG_TXE) != SET)
-			;
+		while (USART_GetFlagStatus(USART3, USART_FLAG_TXE) != SET);
 }
 
 static uint8_t Usart6_DMA_Txbuf[512];

@@ -120,33 +120,65 @@ void Sub_100HZ_Information_Task(void)
 		accel_ground = Accel_Quaternion_Reslove.AccelToGroundAxisAngle;
 }
 
+#pragma pack(1)
+typedef struct
+{
+	float pitch;       //-90~90
+	float roll;        //-90~90
+    float yaw;         //-180~180
+	float height;      //
+	float vx;          //光流
+	float vy;          //
+	float vz=0;          
+	uint8_t Fixed_point_flag;   //定点悬停标志位
+	uint8_t ready_flag;         //准备好标志位
+	uint8_t remind_bullet_flag; //提醒射击标志位
+	uint8_t crc8_check = 0x00;;               //CRC8校验
+}Send2Gimbal_DataPack;
+#pragma pack()
+
+Send2Gimbal_DataPack Send2Gimbal;
+
 float EulerAngle[7];
 void Sent_EulerAngle(USART_TypeDef* usart)
 {
 	
-		EulerAngle[0] = yaw;//-180~180
-		EulerAngle[1] = roll;//-90~90
-		EulerAngle[2] = pitch;//-90~90
-		EulerAngle[3] = (float)Flow.ALT;
-		EulerAngle[4] = Flow.DX_FIX;
-		EulerAngle[5] = Flow.DY_FIX;
-		EulerAngle[6] = (float)adrc_position_z->z2;
-		uint8_t data[31];
-		memcpy(data, (uint8_t *)EulerAngle, sizeof(EulerAngle));
-		//data[28]=Fixed_point_flag;
-        //data[28]=0;
-		data[28] = ready_flag;
-		data[29] = remind_bullet_flag;
-		data[30] = std_lib::CRC8(data,30);
-	
-		for(int i = 0;i<sizeof(data);i++)
-		{
-			while (USART_GetFlagStatus(usart, USART_FLAG_TC) == RESET)
-			;	
-			//if(i==0) USART_SendData(usart,0x11);
-			USART_SendData(usart, data[i]);
+		// EulerAngle[0] = yaw;//-180~180
+		// EulerAngle[1] = roll;//-90~90
+		// EulerAngle[2] = pitch;//-90~90
+		// EulerAngle[3] = (float)Flow.ALT;
+		// EulerAngle[4] = (float)Flow.DX_FIX;
+		// EulerAngle[5] = (float)Flow.DY_FIX;
+		// //EulerAngle[6] = (float)adrc_position_z->z2;
+		// uint8_t data[31];
+		// memcpy(data, (uint8_t *)EulerAngle, sizeof(EulerAngle));
+		// //data[28]=Fixed_point_flag;
+        // //data[28]=0;
+		// data[28] = ready_flag;
+		// data[29] = remind_bullet_flag;
+		// data[30] = std_lib::CRC8(data,30);
+		Send2Gimbal.pitch = pitch;
+		Send2Gimbal.roll  = roll;
+		Send2Gimbal.yaw   = yaw;
+
+		Send2Gimbal.height = Flow.ALT;
+
+		Send2Gimbal.vx = Flow.DX;
+		Send2Gimbal.vy = Flow.DY;
+
+		Send2Gimbal.Fixed_point_flag = Fixed_point_flag;
+		Send2Gimbal.ready_flag = ready_flag;
+		Send2Gimbal.remind_bullet_flag = remind_bullet_flag;
+
+		Send2Gimbal.crc8_check = std_lib::CRC8((uint8_t *)&Send2Gimbal, sizeof(Send2Gimbal)-1);
+        
+
+		for(int i = 0;i<sizeof(Send2Gimbal_DataPack);i++)
+		{   
+			uint8_t *pdata = (uint8_t *)&Send2Gimbal;
+			while (USART_GetFlagStatus(usart, USART_FLAG_TC) == RESET);	
+			USART_SendData(usart, pdata[i]);
 		}
-		//USART_SendData(usart,0x11);
 }
 //-------------------------------------------------------------------以上--
 void BoardCommu()

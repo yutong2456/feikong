@@ -257,3 +257,10 @@ static void IWDG_Init() // 640ms
 //     NVIC_SystemReset();
    
 // }
+uint64_t hardfault_timeStamp=0;
+void HardFault_Handler(void)
+{   
+    hardfault_timeStamp=tick;
+    while(1){};
+}
+

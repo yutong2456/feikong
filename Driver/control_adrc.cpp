@@ -61,7 +61,8 @@ void DecomposeAngle(double alpha, double delta, double* xangle, double* yangle)
 {
 	*yangle = -2*asin(sin(delta*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
 	*xangle = 2*asin(sin((90.0 - delta)*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
- } 
+}
+ 
 //onboard sdk 发送控制飞机位置指令
 void control_task()
 {    
