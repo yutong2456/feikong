@@ -137,14 +137,27 @@ typedef struct _Flow
 
 extern _Flow  Flow;
 
-typedef __packed struct _GimbalData
+#pragma pack(1)
+struct S_GimbalData
 {
 	uint8_t ShootFre;
 	uint8_t YawDir;
 	int16_t YawSpd;
 	float DelAng;
-}_GimbalData;
+};
+#pragma pack()
 
+
+
+struct S_PidPara
+{
+    float kp;
+    float ki;
+    float kd;
+    float I_Term_Max;
+    float Out_Max;
+    float I_SeparThresh;
+};
 #define Index_X  PID_Parameter_ClassDef::X
 #define Index_Y  PID_Parameter_ClassDef::Y
 #define Index_Z  PID_Parameter_ClassDef::Z
@@ -153,17 +166,6 @@ typedef __packed struct _GimbalData
 //管理PID参数
 class PID_Parameter_ClassDef
 {
-protected:
-	typedef struct
-	{
-		float P;               // 比例系数
-		float I;               // 积分系数
-		float D;               // 微分系数
-		float I_Max;           // 积分最大值
-		float OutMax;          // 输出最大值
-		float I_SeparThresh;   // 积分分离阈值
-	} PID_Parameter_StructDef;
-
 public:
 	enum  PID_Parameter_Index
 	{
@@ -173,8 +175,12 @@ public:
 		Vx,
 		Vy,
 	};
-    //无云台无弹丸
-	PID_Parameter_StructDef kg_10[5] = 
+    
+	//速度环刹车参数
+	S_PidPara brake_SeppdLoop={0.1, 0, 0, 0, 0.5, 400};	
+    
+     //无云台无弹丸
+	S_PidPara kg_10[5] = 
 	{   
 		//{p,i,d,imax,outmax,I_SeparThresh}
 		{1.3, 0, 0, 0, 15, 400},             //Pid_posx
@@ -185,7 +191,7 @@ public:
 
 	};
     //有云台无弹丸
-	PID_Parameter_StructDef kg_13[5] = 
+	S_PidPara kg_13[5] = 
 	{
 		//{p,i,d,imax,outmax,I_SeparThresh}
 		{1.3, 0, 0, 0, 15, 400},             //Pid_posx
@@ -195,29 +201,86 @@ public:
 		{0.12, 0.04, 0, 1.2, 4, 40}          //Pid_vely
 	};
     //有云台有弹丸(1000发)
-	PID_Parameter_StructDef kg_16[5] =
+	S_PidPara kg_16[5] =
 	{
 		//{p,i,d,imax,outmax,I_SeparThresh}
 		{1, 0, 0, 0, 15, 400},               //posx
 		{1.5, 0, 0, 0, 15, 400},             //posy
 		{0.03, 0, 0, 0, 1, 0},               //posz
+
 		{0.1, 0.04, 0, 1.8, 4, 40},          //velx
 		{0.12, 0.04, 0, 1.2, 4, 40}          //vely
+        
+		//25/4/3
+		// //{p,i,d,imax,outmax,I_SeparThresh}
+		// {0.9, 0, 0, 0, 20, 400},               //posx
+		// {0.9, 0, 0, 0, 20, 400},             //posy
+		// {0.02, 0, 0, 0, 1, 0},               //posz
+		// {0.1, 0.01, 0, 1.2, 6, 40},          //velx
+		// {0.1, 0.01, 0, 1.2, 6, 40}          //vely
 	};
 	//有云台有弹丸(1300发)
-	PID_Parameter_StructDef kg_17[5] =
+	S_PidPara kg_17[5] =
 	{
 		//{p,i,d,imax,outmax,I_SeparThresh}
 		{1, 0, 0, 0, 15, 400},               //Pid_posx
 		{1.5, 0, 0, 0, 15, 400},             //Pid_posy
 		{0.03, 0, 0, 0, 1, 0},               //Pid_posz
+
 		{0.1, 0.04, 0, 1.8, 4, 40},          //Pid_velx
 		{0.12, 0.04, 0, 1.2, 4, 40}          //Pid_vely
 	};
 
+	S_PidPara kg_16_deepseek_recom[5] =
+	{
+		//{p,i,d,imax,outmax,I_SeparThresh}
+		{0.25, 0, 0.3, 40, 80, 400},               //Pid_posx, kp:0.2~0.3;kd:0.25~~0.35
+		{0.25, 0, 0.3, 40, 80, 400},             //Pid_posy  ,kp:0.2~0.3;kd:0.25~~0.35 
+		{0.03, 0, 0, 0, 1, 0},               //Pid_posz     
+
+		{0.2, 0, 0.1, 5, 10, 40},          //Pid_velx   kp:0.15~0.25;kd:0.08~0.12
+		{0.2, 0, 0.1, 5, 10, 40}          //Pid_vely    kp:0.15~0.25;kd:0.08~0.12
+	};
+    
+	//23分区赛参数
+	S_PidPara kg_16_oldfly_fqs[5] =
+	{
+		//{p,i,d,imax,outmax,I_SeparThresh}
+		{0.7, 0, 0, 70, 300, 400},               //Pid_posx
+		{0.675, 0, 0, 70, 300, 400},             //Pid_posy
+		{0.02, 0, 0, 0, 1, 0},               //Pid_posz
+
+		{0.115, 0, 0, 3, 7, 40},          //Pid_velx
+		{0.11, 0, 0, 3, 7, 40}          //Pid_vely
+	};
+
+	S_PidPara kg_13_403[5] =
+	{
+		//{p,i,d,imax,outmax,I_SeparThresh}
+		{0.7, 0, 0, 70, 300, 400},               //Pid_posx
+		{0.7, 0, 0, 70, 300, 400},             //Pid_posy
+		{0.02, 0, 0, 0, 1, 0},               //Pid_posz
+
+		{0.115, 0.01, 0, 3, 7, 40},          //Pid_velx
+		{0.11, 0.01, 0, 3, 7, 40}          //Pid_vely
+	};
+
+	S_PidPara kg_16_406[5] =
+	{
+		//{p,i,d,imax,outmax,I_SeparThresh}
+		{0.8, 0, 0, 5, 30, 400},               //Pid_posx
+		{0.8, 0, 0, 5, 30, 400},             //Pid_posy
+		{0.02, 0, 0, 0, 1, 0},               //Pid_posz
+
+		{0.11, 0.2, 0, 3, 7, 40},          //Pid_velx
+		{0.11, 0.2, 0, 3, 7, 40}          //Pid_vely
+	};
+
+
 };
 
+
 extern PID_Parameter_ClassDef PID_Parameter;
-extern _GimbalData  GimbalData;
+extern S_GimbalData  GimbalData;
 
 #endif

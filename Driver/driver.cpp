@@ -38,6 +38,7 @@ void Underlying_initialization()
     Nvic_Init();
     Timer_Condfig();
     Led_Gpio_Config();
+    Buzzer_gpio_Config();
     Optical_Usart_Init();
     UsartConfig();
     
@@ -93,9 +94,10 @@ void Loop_Task(void)
         tick[2] = v->protocolLayer->getDriver()->getTimeStamp();
     }
 
-    if (v->protocolLayer->getDriver()->getTimeStamp() - tick[3] >= 250) // 4HZ模式查询，添加led用于判断是否进入了SDK模式
+    if (v->protocolLayer->getDriver()->getTimeStamp() - tick[3] >= 250) // 4HZ模式查询，添加led/蜂鸣器用于判断是否进入了SDK模式
     {
-        control_mode();
+        check_control_mode();
+        buzzer_task();
         tick[3] = v->protocolLayer->getDriver()->getTimeStamp();
     }
     if (v->protocolLayer->getDriver()->getTimeStamp() - tick[4] >= 5) // 200HZ发送上位机
@@ -110,8 +112,12 @@ void Loop_Task(void)
 
    /*------------------------------------------PID_X----------------------------------------------------------------*/                                            
     vofa.sendData<float>((float)Pid_position_x.Current,
+                Pid_position_x.P_Term,
+                Pid_position_x.I_Term,
                 (float)Pid_position_x.Out, 
                 (float)Pid_speed_x.Current,
+                Pid_speed_x.P_Term,
+                Pid_speed_x.I_Term,
                 (float)Flow.TAR_ANGLE_PITCH, //Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out * xy_divisor，真正给到姿态环的输出
    /*------------------------------------------PID_Y----------------------------------------------------------------*/  
     // vofa.sendData(
@@ -121,14 +127,13 @@ void Loop_Task(void)
         (float)Flow.TAR_ANGLE_ROLL, //Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出
    /*------------------------------------------PID_Z----------------------------------------------------------------*/  
     // vofa.sendData<float>(
-         (float)Pid_position_z.Current,
-         (float)Pid_position_z.Target,
-         (float)Flow.TAR_SPEED_Z,   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出
+        //  (float)Pid_position_z.Current,
+        //  (float)Pid_position_z.Target,
+        //  (float)Flow.TAR_SPEED_Z,   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出
         //  (float) rc_data.pitch,
         //  (float) rc_data.roll,
         //  (float) rc_data.throttle, 
-         Flow.DX_FIX,
-         Flow.DY_FIX
+        Flow.DY_FIX
         
 
 //         v->protocolLayer->getDriver()->getTimeStamp()

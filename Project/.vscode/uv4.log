@@ -2,5 +2,13 @@
 *** Warning: You are compiling one or more files of source type C++ and have selected 'use MicroLIB'. MicroLIB does not support C++!
   
 Build target 'DJI_LIB'
-".\Objects\osdk_stm32.axf" - 0 Error(s), 0 Warning(s).
-Build Time Elapsed:  00:00:03
+compiling control.cpp...
+linking...
+.\Objects\osdk_stm32.axf: Error: L6218E: Undefined symbol buzzer_task() (referred from driver.o).
+.\Objects\osdk_stm32.axf: Error: L6218E: Undefined symbol check_control_mode() (referred from driver.o).
+Not enough information to list image symbols.
+Not enough information to list load addresses in the image map.
+Finished: 2 information, 0 warning and 2 error messages.
+".\Objects\osdk_stm32.axf" - 2 Error(s), 0 Warning(s).
+Target not created.
+Build Time Elapsed:  00:00:02

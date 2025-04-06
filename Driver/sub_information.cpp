@@ -138,47 +138,30 @@ typedef struct
 #pragma pack()
 
 Send2Gimbal_DataPack Send2Gimbal;
-
-float EulerAngle[7];
 void Sent_EulerAngle(USART_TypeDef* usart)
 {
+	Send2Gimbal.pitch = pitch;
+	Send2Gimbal.roll  = roll;
+	Send2Gimbal.yaw   = yaw;
+
+	Send2Gimbal.height = Flow.ALT;
+
+	Send2Gimbal.vx = Flow.DX;
+	Send2Gimbal.vy = Flow.DY;
+
+	Send2Gimbal.Fixed_point_flag = Fixed_point_flag;
+	Send2Gimbal.ready_flag = ready_flag;
+	Send2Gimbal.remind_bullet_flag = remind_bullet_flag;
+
+	Send2Gimbal.crc8_check = std_lib::CRC8((uint8_t *)&Send2Gimbal, sizeof(Send2Gimbal)-1);
 	
-		// EulerAngle[0] = yaw;//-180~180
-		// EulerAngle[1] = roll;//-90~90
-		// EulerAngle[2] = pitch;//-90~90
-		// EulerAngle[3] = (float)Flow.ALT;
-		// EulerAngle[4] = (float)Flow.DX_FIX;
-		// EulerAngle[5] = (float)Flow.DY_FIX;
-		// //EulerAngle[6] = (float)adrc_position_z->z2;
-		// uint8_t data[31];
-		// memcpy(data, (uint8_t *)EulerAngle, sizeof(EulerAngle));
-		// //data[28]=Fixed_point_flag;
-        // //data[28]=0;
-		// data[28] = ready_flag;
-		// data[29] = remind_bullet_flag;
-		// data[30] = std_lib::CRC8(data,30);
-		Send2Gimbal.pitch = pitch;
-		Send2Gimbal.roll  = roll;
-		Send2Gimbal.yaw   = yaw;
 
-		Send2Gimbal.height = Flow.ALT;
-
-		Send2Gimbal.vx = Flow.DX;
-		Send2Gimbal.vy = Flow.DY;
-
-		Send2Gimbal.Fixed_point_flag = Fixed_point_flag;
-		Send2Gimbal.ready_flag = ready_flag;
-		Send2Gimbal.remind_bullet_flag = remind_bullet_flag;
-
-		Send2Gimbal.crc8_check = std_lib::CRC8((uint8_t *)&Send2Gimbal, sizeof(Send2Gimbal)-1);
-        
-
-		for(int i = 0;i<sizeof(Send2Gimbal_DataPack);i++)
-		{   
-			uint8_t *pdata = (uint8_t *)&Send2Gimbal;
-			while (USART_GetFlagStatus(usart, USART_FLAG_TC) == RESET);	
-			USART_SendData(usart, pdata[i]);
-		}
+	for(int i = 0;i<sizeof(Send2Gimbal_DataPack);i++)
+	{   
+		uint8_t *pdata = (uint8_t *)&Send2Gimbal;
+		while (USART_GetFlagStatus(usart, USART_FLAG_TC) == RESET);	
+		USART_SendData(usart, pdata[i]);
+	}
 }
 //-------------------------------------------------------------------以上--
 void BoardCommu()

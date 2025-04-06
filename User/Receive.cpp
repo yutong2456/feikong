@@ -33,7 +33,7 @@
 #include "main.h"
 #include "UpperMonitor.h"
 #include "comunication.h"
-_GimbalData  GimbalData;
+S_GimbalData  GimbalData;
 using namespace DJI::OSDK;
 
 /*
@@ -255,10 +255,6 @@ void USART3_IRQHandler(void)
   //移位寄存器的内容被转移到RDR
   if(USART_GetITStatus(USART3, USART_IT_RXNE) == SET)
   {
-		
-			
-
-
 			uint8_t painting = USART_ReceiveData(USART3);
 			if(painting == 0x11 && !Flag[0])
 			{

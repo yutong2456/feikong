@@ -10,7 +10,8 @@ extern void control_task(void);
 extern void calculate_position(void);   
 
 //控制模式判断，通过灯是否闪烁判断此时飞控处于onboard sdk模式还是遥控模式
-extern void control_mode(void);           
+void buzzer_task();
+extern void check_control_mode(void);           
 //指示灯闪烁任务
 extern void blink(void);                  
 //自动飞行任务
@@ -19,7 +20,6 @@ extern void autoflight(void);
 extern uint64_t pid_gettick();            
 //PID参数配置
 void pid_config();                        
-
 
 extern  uint8_t tik;
 extern  myPID  Pid_position_x;//= {  1.0   , 0 , 0    , 0  , 45.0       };p i d lm error om

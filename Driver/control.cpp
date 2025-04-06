@@ -76,50 +76,61 @@ bool flowTruth_y=true;
 
 
 float FeedForward = -0.05;  
+/**
+ * @brief pid对象加载pid参数
+ * @param None
+ * @retval None
+ */
+void PIDParam_Load(myPID *_pidloop, S_PidPara _pid_para)
+{
+    _pidloop->SetPIDParam(_pid_para.kp, _pid_para.ki, _pid_para.kd, _pid_para.I_Term_Max, _pid_para.Out_Max);
+    _pidloop->I_SeparThresh = _pid_para.I_SeparThresh;
+}
+
 void pid_config()
 {   
-	
-	/* 配置PID时钟，用于PID积分微分运算等 */
-	static bool runOnce_flag=false;
-	if(runOnce_flag==false)
-	{
-		runOnce_flag=true;
-		Pid_position_x.getMicroTick_regist(GetSysTick_us);  
-		Pid_position_y.getMicroTick_regist(GetSysTick_us);
-		Pid_position_z.getMicroTick_regist(GetSysTick_us);
-		Pid_speed_x.getMicroTick_regist(GetSysTick_us);
-		Pid_speed_y.getMicroTick_regist(GetSysTick_us);
-	}
-	/* 带云台无弹丸13kg */
-	// Pid_position_x.SetPIDParam(PID_Param.kg_13[Index_X].P,PID_Param.kg_13[Index_X].I,PID_Param.kg_13[Index_X].D,PID_Param.kg_13[Index_X].I_Max,PID_Param.kg_13[Index_X].OutMax);
-	// Pid_position_y.SetPIDParam(PID_Param.kg_13[Index_Y].P,PID_Param.kg_13[Index_Y].I,PID_Param.kg_13[Index_Y].D,PID_Param.kg_13[Index_Y].I_Max,PID_Param.kg_13[Index_Y].OutMax);
-	// Pid_position_z.SetPIDParam(PID_Param.kg_13[Index_Z].P,PID_Param.kg_13[Index_Z].I,PID_Param.kg_13[Index_Z].D,PID_Param.kg_13[Index_Z].I_Max,PID_Param.kg_13[Index_Z].OutMax);
-	// Pid_speed_x.SetPIDParam(PID_Param.kg_13[Index_Vx].P,PID_Param.kg_13[Index_Vx].I,PID_Param.kg_13[Index_Vx].D,PID_Param.kg_13[Index_Vx].I_Max,PID_Param.kg_13[Index_Vx].OutMax);
-	// Pid_speed_y.SetPIDParam(PID_Param.kg_13[Index_Vy].P,PID_Param.kg_13[Index_Vy].I,PID_Param.kg_13[Index_Vy].D,PID_Param.kg_13[Index_Vy].I_Max,PID_Param.kg_13[Index_Vy].OutMax);
-	// Pid_speed_x.I_SeparThresh= PID_Param.kg_13[Index_Vx].I_SeparThresh; 
-	// Pid_speed_y.I_SeparThresh= PID_Param.kg_13[Index_Vy].I_SeparThresh;   
+    
+    /* 配置PID时钟，用于PID积分微分运算等 */
+    static bool runOnce_flag=false;
+    if(runOnce_flag==false)
+    {
+        runOnce_flag=true;
+        Pid_position_x.getMicroTick_regist(GetSysTick_us);  
+        Pid_position_y.getMicroTick_regist(GetSysTick_us);
+        Pid_position_z.getMicroTick_regist(GetSysTick_us);
+        Pid_speed_x.getMicroTick_regist(GetSysTick_us);
+        Pid_speed_y.getMicroTick_regist(GetSysTick_us);
+    }
 
-	/* 带云台1000弹丸16kg */
-	Pid_position_x.SetPIDParam(PID_Param.kg_16[Index_X].P,PID_Param.kg_16[Index_X].I,PID_Param.kg_16[Index_X].D,PID_Param.kg_16[Index_X].I_Max,PID_Param.kg_16[Index_X].OutMax);
-	Pid_position_y.SetPIDParam(PID_Param.kg_16[Index_Y].P,PID_Param.kg_16[Index_Y].I,PID_Param.kg_16[Index_Y].D,PID_Param.kg_16[Index_Y].I_Max,PID_Param.kg_16[Index_Y].OutMax);
-	Pid_position_z.SetPIDParam(PID_Param.kg_16[Index_Z].P,PID_Param.kg_16[Index_Z].I,PID_Param.kg_16[Index_Z].D,PID_Param.kg_16[Index_Z].I_Max,PID_Param.kg_16[Index_Z].OutMax);
-	Pid_speed_x.SetPIDParam(PID_Param.kg_16[Index_Vx].P,PID_Param.kg_16[Index_Vx].I,PID_Param.kg_16[Index_Vx].D,PID_Param.kg_16[Index_Vx].I_Max,PID_Param.kg_16[Index_Vx].OutMax);
-	Pid_speed_y.SetPIDParam(PID_Param.kg_16[Index_Vy].P,PID_Param.kg_16[Index_Vy].I,PID_Param.kg_16[Index_Vy].D,PID_Param.kg_16[Index_Vy].I_Max,PID_Param.kg_16[Index_Vy].OutMax);
-	Pid_speed_x.I_SeparThresh= PID_Param.kg_16[Index_Vx].I_SeparThresh; 
-	Pid_speed_y.I_SeparThresh= PID_Param.kg_16[Index_Vy].I_SeparThresh; 
+    /* 加载PID参数 */
+
+    /* 带云台无弹丸13kg */
+    // PIDParam_Load(&Pid_position_x,PID_Param.kg_13[Index_X]);
+    // PIDParam_Load(&Pid_position_y,PID_Param.kg_13[Index_Y]);
+    // PIDParam_Load(&Pid_position_z,PID_Param.kg_13[Index_Z]);
+    // PIDParam_Load(&Pid_speed_x,PID_Param.kg_13[Index_Vx]);
+    // PIDParam_Load(&Pid_speed_y,PID_Param.kg_13[Index_Vy]);
+
+    /* 带云台1000弹丸16kg */
+    // PIDParam_Load(&Pid_position_x,PID_Param.kg_16[Index_X]);
+    // PIDParam_Load(&Pid_position_y,PID_Param.kg_16[Index_Y]);
+    // PIDParam_Load(&Pid_position_z,PID_Param.kg_16[Index_Z]);
+    // PIDParam_Load(&Pid_speed_x,PID_Param.kg_16[Index_Vx]);
+    // PIDParam_Load(&Pid_speed_y,PID_Param.kg_16[Index_Vy]);
 
     /* 带云台1300弹丸17kg */
-	// Pid_position_x.SetPIDParam(PID_Param.kg_17[Index_X].P,PID_Param.kg_17[Index_X].I,PID_Param.kg_17[Index_X].D,PID_Param.kg_17[Index_X].I_Max,PID_Param.kg_17[Index_X].OutMax);
-	// Pid_position_y.SetPIDParam(PID_Param.kg_17[Index_Y].P,PID_Param.kg_17[Index_Y].I,PID_Param.kg_17[Index_Y].D,PID_Param.kg_17[Index_Y].I_Max,PID_Param.kg_17[Index_Y].OutMax);
-	// Pid_position_z.SetPIDParam(PID_Param.kg_17[Index_Z].P,PID_Param.kg_17[Index_Z].I,PID_Param.kg_17[Index_Z].D,PID_Param.kg_17[Index_Z].I_Max,PID_Param.kg_17[Index_Z].OutMax);
-	// Pid_speed_x.SetPIDParam(PID_Param.kg_17[Index_Vx].P,PID_Param.kg_17[Index_Vx].I,PID_Param.kg_17[Index_Vx].D,PID_Param.kg_17[Index_Vx].I_Max,PID_Param.kg_17[Index_Vx].OutMax);
-	// Pid_speed_y.SetPIDParam(PID_Param.kg_17[Index_Vy].P,PID_Param.kg_17[Index_Vy].I,PID_Param.kg_17[Index_Vy].D,PID_Param.kg_17[Index_Vy].I_Max,PID_Param.kg_17[Index_Vy].OutMax);
-	// Pid_speed_x.I_SeparThresh= PID_Param.kg_17[Index_Vx].I_SeparThresh; 
-	// Pid_speed_y.I_SeparThresh= PID_Param.kg_17[Index_Vy].I_SeparThresh; 
-	
+    // PIDParam_Load(&Pid_position_x,PID_Param.kg_16[Index_X]);
+    // PIDParam_Load(&Pid_position_y,PID_Param.kg_16[Index_Y]);
+    // PIDParam_Load(&Pid_position_z,PID_Param.kg_16[Index_Z]);
+    // PIDParam_Load(&Pid_speed_x,PID_Param.kg_16[Index_Vx]);
+    // PIDParam_Load(&Pid_speed_y,PID_Param.kg_16[Index_Vy]);
 
-
-	
+    PIDParam_Load(&Pid_position_x,PID_Param.kg_16_406[Index_X]);
+    PIDParam_Load(&Pid_position_y,PID_Param.kg_16_406[Index_Y]);
+    PIDParam_Load(&Pid_position_z,PID_Param.kg_16_406[Index_Z]);
+    PIDParam_Load(&Pid_speed_x,PID_Param.kg_16_406[Index_Vx]);
+    PIDParam_Load(&Pid_speed_y,PID_Param.kg_16_406[Index_Vy]);
+    
 }
 
 
@@ -534,19 +545,52 @@ void calculate_position(void)
 
 
 //通过灯是否闪烁判断此时飞控处于onboard sdk模式还是遥控模式
-void control_mode()
+//通过灯是否闪烁判断此时飞控处于onboard sdk模式还是遥控模式
+void check_control_mode()
 {
-    
-		if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)
-		{
-			led_off;
-		}
-		else
-		{
-		    //判断飞机的状态，一定要注意不在sdk模式要释放控制权，防止自己写的东西出问题，与N3飞控通讯失败，没释放控制权会导致飞机按照你最后发的指令一直执行，导致后面其他不可描述的事情发生	
-			v->releaseCtrlAuthority();             
-			led_on;	
-		}
+    if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)
+    {
+        led_off;
+    }
+    else
+    {
+        //判断飞机的状态，一定要注意不在sdk模式要释放控制权，防止自己写的东西出问题，与N3飞控通讯失败，没释放控制权会导致飞机按照你最后发的指令一直执行，导致后面其他不可描述的事情发生 
+        v->releaseCtrlAuthority(); 
+        led_on; 
+    }
+}
+
+void buzzer_task()
+{
+    if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)//SDK模式
+    {   
+        //遥控控制
+        if(rc_data.pitch!=0 || rc_data.roll!=0)
+        {
+          buzzer.SetMultiBeepMode(3,50,20,200);//哔哔哔，哔哔哔,哔哔哔......
+        }
+        else//定点/刹车
+        {
+            // //if(brake_flag==1)//刹车
+            // {
+            //     buzzer.SetMultiBeepMode(2,50,20,200);//哔哔，哔哔，哔哔
+            // }
+            // //else
+            // {
+            //     buzzer.SetMultiBeepMode(1,50,0,50);//哔,哔，哔,......
+            // }
+
+        }
+
+    }
+    else//遥控模式
+    {   
+        v->releaseCtrlAuthority(); 
+
+        buzzer.SetMultiBeepMode(4,50,20,200);//哔哔哔哔，哔哔哔哔
+    }
+   
+
 }
 
 
