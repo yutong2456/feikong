@@ -73,7 +73,8 @@ bool danger = false;
 
 bool flowTruth_x=true;      
 bool flowTruth_y=true;
-
+bool x_brake_flag=false;
+bool y_brake_flag=false;
 
 float FeedForward = -0.05;  
 /**
@@ -223,7 +224,7 @@ void control_task()
     	else //不动油门时确定测距模块高度为目标高度
     	{    
     		/* 动油门回中一段时间后(CONTROL_TIMEOUT300ms)再记下目标高度，先让飞机垂直方向上的速度降低，不然立马确认高度反应可能有点剧烈 */
-    		if (GetSysTick_ms() - tick > CONTROL_TIMEOUT && Flow.DETERMINED == false)                                                                                                                                                 
+    		if (GetSysTick_ms() - tick > CONTROL_TIMEOUT*2 && Flow.DETERMINED == false)                                                                                                                                                 
     	    {   
 				/* 确定目标高度 */
 				Flow.TAR_ALT = Flow.ALT;
@@ -388,16 +389,29 @@ void calculate_position(void)
 		if (frequency_50HZ == 2)//高度位置&水平位置环采用50HZ执行频率，水平位置的速度环使用100HZ
 		{
 			frequency_50HZ = 0;
-
-			Pid_position_x.Target=Flow.TAR_POSITION_X;
-			Pid_position_x.Current=Flow.DISTANCE_X;
-		
-			Pid_position_y.Target=Flow.TAR_POSITION_Y;
-			Pid_position_y.Current=Flow.DISTANCE_Y;
-		
-			Flow.TAR_SPEED_X=Pid_position_x.Adjust();
-			Flow.TAR_SPEED_Y=Pid_position_y.Adjust();
             
+            if(rc_data.pitch == 0 && last_rc_pitch_x==false)//不动摇杆不刹车的时候跑位置环
+            {
+                Pid_position_x.Target=Flow.TAR_POSITION_X;
+                Pid_position_x.Current=Flow.DISTANCE_X;
+                Flow.TAR_SPEED_X=Pid_position_x.Adjust();
+            }
+            else //刹车或者动摇杆时重置PID
+            {
+                Pid_position_x.Reset();
+            }
+
+            if(rc_data.roll==0&& last_rc_roll_y==false)
+            {
+                Pid_position_y.Target=Flow.TAR_POSITION_Y;
+                Pid_position_y.Current=Flow.DISTANCE_Y;
+                Flow.TAR_SPEED_Y=Pid_position_y.Adjust();
+            }
+            else
+            {
+                Pid_position_y.Reset();
+            }
+
 			//debug，先删掉这段
 			/* 改变高度的时候，可以把光流的参数改小点，等高度确定再恢复，因为飞机高度变化，会引起光流数据变化 */
 			//  if (rc_data.throttle != 0)
@@ -442,7 +456,7 @@ void calculate_position(void)
 
 			//为避免刹车过程发生明显的姿态变化，对速度环输出进行再次限幅
 			//Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out*xy_divisor;
-			Flow.TAR_ANGLE_PITCH=std_lib::constrain<float>(Pid_speed_x.Out*xy_divisor,-Pid_speed_x.Out_Max/2.0f ,Pid_speed_x.Out_Max/2.0f);
+			Flow.TAR_ANGLE_PITCH=std_lib::constrain<float>(Pid_speed_x.Out*xy_divisor,-Pid_speed_x.Out_Max/6.0f ,Pid_speed_x.Out_Max/6.0f);
 			if(Flow.DX < CONTROL_SPEED && Flow.DX > -CONTROL_SPEED)  //20->10   10->5
 			{
 				if (GetSysTick_ms() - tick > CONTROL_TIMEOUT/10)//变慢持续一段时间后，当前位置标记为目标位置，退出刹车进入定点
@@ -454,7 +468,6 @@ void calculate_position(void)
 					Flow.TAR_POSITION_X = 0;
 					Pid_position_x.clean_intergral();     //清除位置误差积分
                     Pid_speed_x.clean_intergral();        //清除速度误差积分
-                    Flow.TAR_ANGLE_PITCH=0;            //刹车完成即将退出时清除刹车速度环的输出
 
 					Flow.DIS_x_last=Flow.DIS_X;
 					last_rc_pitch_x = false;
@@ -470,9 +483,8 @@ void calculate_position(void)
 			}
 				
 		}
-		else//双环PID定点
+		else if(rc_data.pitch == 0 && last_rc_pitch_x==false)//双环PID定点
 		{
-
 			Pid_speed_x.Target=Flow.TAR_SPEED_X;
 			Pid_speed_x.Current=(float)Flow.DX;
 			//Pid_speed_x.Out=xfilter.f(Pid_speed_x.Adjust());
@@ -480,6 +492,10 @@ void calculate_position(void)
 			Flow.TAR_ANGLE_PITCH = Pid_speed_x.Out*xy_divisor;
 	
 		}
+        else//防止松遥控瞬间使用TAR_ANGLE_PITCH控制，但是TAR_ANGLE_PITCH值为位置速度环运算的结果，造成角度剧烈变化
+        {
+            Flow.TAR_ANGLE_PITCH = rc_data.pitch/REMOTE_TO_ANGLE; //遥控量
+        }
 
  /*-------------------Y方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为Y位置环的输出，双环PID定点*/
         if(last_rc_roll_y == true && rc_data.roll == 0 )  //速度环刹车
@@ -493,6 +509,8 @@ void calculate_position(void)
 				Pid_speed_y.clean_intergral();        //清除速度误差积分
 				runOnce_flag=true;
 			}
+            
+            Flow.DISTANCE_Y = 0;      		//当前位置标记为目标，水平方向距离清零
 
 			Pid_speed_y.Target=0;           
 			Pid_speed_y.Current=Flow.DY;
@@ -502,7 +520,7 @@ void calculate_position(void)
 
 			//为避免刹车过程发生明显的姿态变化，对速度环输出进行再次限幅
 			//Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
-			Flow.TAR_ANGLE_ROLL=std_lib::constrain<float>(Pid_speed_y.Out*xy_divisor,-Pid_speed_y.Out_Max/2.0f ,Pid_speed_y.Out_Max/2.0f);
+			Flow.TAR_ANGLE_ROLL=std_lib::constrain<float>(Pid_speed_y.Out*xy_divisor,-Pid_speed_y.Out_Max/6.0f ,Pid_speed_y.Out_Max/6.0f);
  
 			if(Flow.DY < CONTROL_SPEED && Flow.DY > -CONTROL_SPEED)  //20->10  10->5
 			{
@@ -510,12 +528,11 @@ void calculate_position(void)
 				{   
 					/* 刹车后清零光流距离，清除积分 */
 					__disable_irq();
-					Flow.DISTANCE_Y = 0;      		//当前位置标记为目标，水平方向距离清零
+					Flow.DISTANCE_Y = 0;      		   //当前位置标记为目标，水平方向距离清零
 					__enable_irq();
 					Flow.TAR_POSITION_Y = 0;
 					Pid_position_y.clean_intergral();  //清除位置误差积分
 					Pid_speed_y.clean_intergral();     //清除速度误差积分
-					Flow.TAR_ANGLE_ROLL=0;             //刹车完成即将退出时清除刹车速度环的输出
 
 					Flow.DIS_y_last=Flow.DIS_Y;
 					last_rc_roll_y = false;
@@ -530,7 +547,7 @@ void calculate_position(void)
 				tick = GetSysTick_ms();
 			}					
 		}
-		else  //双环PID定点
+		else if(rc_data.roll==0 && last_rc_roll_y == false)  //刹车完成后:双环PID定点
 		{		
 			Pid_speed_y.Target=Flow.TAR_SPEED_Y;
 			Pid_speed_y.Current=(float)Flow.DY;
@@ -540,7 +557,12 @@ void calculate_position(void)
 			
 			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
 			
-		}		
+		}
+        else//摇杆
+        {
+            Flow.TAR_ANGLE_ROLL = -rc_data.pitch/REMOTE_TO_ANGLE; //遥控量
+
+        }		
 }
 
 

@@ -276,6 +276,17 @@ public:
 		{0.11, 0.2, 0, 3, 7, 40}          //Pid_vely
 	};
 
+	S_PidPara kg_16_407[5] =
+	{
+		//{p,i,d,imax,outmax,I_SeparThresh}
+		{0.8, 0, 0, 5, 30, 400},               //Pid_posx
+		{0.8, 0, 0, 5, 30, 400},             //Pid_posy
+		{0.02, 0, 0, 0, 1, 0},               //Pid_posz
+
+		{0.07, 0.3, 0, 3, 7, 40},          //Pid_velx
+		{0.07, 0.3, 0, 3, 7, 40}          //Pid_vely
+	};
+
 
 };
 

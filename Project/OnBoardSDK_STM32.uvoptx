@@ -313,7 +313,7 @@
         <Ww>
           <count>32</count>
           <WinNumber>1</WinNumber>
-          <ItemText>hardfault_timeStamp</ItemText>
+          <ItemText>hardfault_timeStamp,0x0A</ItemText>
         </Ww>
         <Ww>
           <count>33</count>
