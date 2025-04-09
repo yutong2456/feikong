@@ -52,6 +52,10 @@ Data_Fusion_Class data_fusion_y;
 
 Data_Fusion_Class data_fusion_z;
 
+vz_KalmanFilter vz_kalman_filter(10, 0.1); // 过程噪声q=0.01, 测量噪声r=0.5
+// xy_KalmanFilter x_kalman_filter(10, 0.1); // 过程噪声q=0.01, 测量噪声r=0.5
+// xy_KalmanFilter y_kalman_filter(10, 0.1); // 过程噪声q=0.01, 测量噪声r=0.5
+
 float Data_Fusion_Class::update_velocity(float _Z,float _accel,float _dt)
 {
 
@@ -74,7 +78,6 @@ float Data_Fusion_Class::update_velocity(float _Z,float _accel,float _dt)
     return X_posterior;
 }
 
-
 void Data_Fusion_Class::parameter_config(const float & X_0, const float & P_0,const float & _Q,const float & _R)
     {
         X_posterior = X_0;
@@ -92,6 +95,8 @@ void Data_Fusion_Class::chagne_R(float _R)
 {
   R = _R;
 }
+
+
 
 /* function prototypes -------------------------------------------------------*/
 

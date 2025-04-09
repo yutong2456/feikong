@@ -224,7 +224,7 @@ void control_task()
     	else //不动油门时确定测距模块高度为目标高度
     	{    
     		/* 动油门回中一段时间后(CONTROL_TIMEOUT300ms)再记下目标高度，先让飞机垂直方向上的速度降低，不然立马确认高度反应可能有点剧烈 */
-    		if (GetSysTick_ms() - tick > CONTROL_TIMEOUT*2 && Flow.DETERMINED == false)                                                                                                                                                 
+    		if (GetSysTick_ms() - tick > CONTROL_TIMEOUT*1.5 && Flow.DETERMINED == false)                                                                                                                                                 
     	    {   
 				/* 确定目标高度 */
 				Flow.TAR_ALT = Flow.ALT;
@@ -258,9 +258,7 @@ void control_task()
 			{
 				//v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
 				v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE  , -rc_data.pitch/REMOTE_TO_ANGLE ,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);	    					 				 
-			}		
-	         
-				
+			}			
 		}
 		else if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)//水平杆量为0 的飞行状态
 		{	
@@ -279,6 +277,20 @@ void control_task()
 			}
 			        					 
 		}
+
+        // if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
+        // {
+        //     if (rc_data.throttle != 0)
+        //     {
+        //         v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
+			
+        //     }
+        //     else
+        //     {
+        //         v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
+			
+        //     }
+        // }
 		
 }
 
@@ -389,8 +401,10 @@ void calculate_position(void)
 		if (frequency_50HZ == 2)//高度位置&水平位置环采用50HZ执行频率，水平位置的速度环使用100HZ
 		{
 			frequency_50HZ = 0;
-            
-            if(rc_data.pitch == 0 && last_rc_pitch_x==false)//不动摇杆不刹车的时候跑位置环
+ 
+            //油门回中后会首先运行这段代码而后才是刹车，注意注意,所以需要在动油门移动的时候把对应方向的Flow.TAR_POSITION_X清零，
+            //防止油门回中瞬间位置环输出过大,进而导致刹车完成后速度环目标值与当前值输出过大，引起姿态剧烈变换
+            if(rc_data.pitch == 0 && last_rc_pitch_x==false)//不动摇杆不刹车的时候跑位置环;
             {
                 Pid_position_x.Target=Flow.TAR_POSITION_X;
                 Pid_position_x.Current=Flow.DISTANCE_X;
@@ -398,10 +412,15 @@ void calculate_position(void)
             }
             else //刹车或者动摇杆时重置PID
             {
+				__disable_irq();
+                Flow.DISTANCE_X=0;
+                __enable_irq();
+
                 Pid_position_x.Reset();
+                Flow.TAR_SPEED_X=0;
             }
 
-            if(rc_data.roll==0&& last_rc_roll_y==false)
+            if(rc_data.roll==0 && last_rc_roll_y==false)
             {
                 Pid_position_y.Target=Flow.TAR_POSITION_Y;
                 Pid_position_y.Current=Flow.DISTANCE_Y;
@@ -409,8 +428,13 @@ void calculate_position(void)
             }
             else
             {
-                Pid_position_y.Reset();
-            }
+				__disable_irq();
+                Flow.DISTANCE_Y=0;
+                __enable_irq();
+ 			    Pid_position_y.Reset();
+				Flow.TAR_SPEED_Y=0;
+			}
+			
 
 			//debug，先删掉这段
 			/* 改变高度的时候，可以把光流的参数改小点，等高度确定再恢复，因为飞机高度变化，会引起光流数据变化 */
@@ -439,7 +463,7 @@ void calculate_position(void)
 		   确定一段时间内速度变慢。这时就可以把当前位置记为目标位置 */
 		if (last_rc_pitch_x == true && rc_data.pitch == 0)//刚回中一段时间，目标速度置为0
 		{
-			static uint64_t tick = 0;          //用于记录变慢的时刻
+			static uint64_t tick = 0;          //用于记录变慢的时刻    
 
 			static bool  runOnce_flag = false; //进入刹车仅需运行一次的代码:清除定点时的积分  
 			if(runOnce_flag==false)
@@ -492,12 +516,12 @@ void calculate_position(void)
 			Flow.TAR_ANGLE_PITCH = Pid_speed_x.Out*xy_divisor;
 	
 		}
-        else//防止松遥控瞬间使用TAR_ANGLE_PITCH控制，但是TAR_ANGLE_PITCH值为位置速度环运算的结果，造成角度剧烈变化
+        else if(rc_data.pitch!=0)//防止松遥控瞬间使用TAR_ANGLE_PITCH控制，但是TAR_ANGLE_PITCH值为位置速度环运算的结果，造成角度剧烈变化
         {
             Flow.TAR_ANGLE_PITCH = rc_data.pitch/REMOTE_TO_ANGLE; //遥控量
         }
 
- /*-------------------Y方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为Y位置环的输出，双环PID定点*/
+ /*-------------------Y方向速度环----------1:刚回中，目标速度设为0用速度环刹车;---2:目标速度设为Y位置环的输出，双环PID定点*/
         if(last_rc_roll_y == true && rc_data.roll == 0 )  //速度环刹车
 		{
 			static uint64_t tick = 0;          //用于记录变慢的时刻
@@ -505,13 +529,10 @@ void calculate_position(void)
 			static bool  runOnce_flag = false; //进入刹车仅需运行一次的代码:清除定点时的积分  
 			if(runOnce_flag==false)
 			{
-				Pid_position_y.clean_intergral();     //清除位置误差积分
 				Pid_speed_y.clean_intergral();        //清除速度误差积分
 				runOnce_flag=true;
 			}
             
-            Flow.DISTANCE_Y = 0;      		//当前位置标记为目标，水平方向距离清零
-
 			Pid_speed_y.Target=0;           
 			Pid_speed_y.Current=Flow.DY;
 			
@@ -558,10 +579,9 @@ void calculate_position(void)
 			Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
 			
 		}
-        else//摇杆
+        else if(rc_data.roll!=0) //使用遥控控制时，Y方向控制量赋值为遥控器输出
         {
-            Flow.TAR_ANGLE_ROLL = -rc_data.pitch/REMOTE_TO_ANGLE; //遥控量
-
+           Flow.TAR_ANGLE_ROLL = -rc_data.pitch/REMOTE_TO_ANGLE; //遥控量
         }		
 }
 

@@ -7,6 +7,12 @@
 _Flow  Flow;
 float flow_time;
 float TIME=0;
+float debug_x_dt;
+float debug_y_dt;
+float debug_x_klaman;
+float debug_y_klaman;
+
+
 static uint8_t rx_data[RX_BUF_NUM];
 
 #define v3 0
@@ -460,7 +466,7 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 					//滤波赋值给DX,DY
 					Flow.DX=vx_lpf.f((float)Flow.DX_FIX);
 					Flow.DY=vy_lpf.f((float)Flow.DY_FIX);
-
+ 
 					Flow.DIS_X = (int16_t)((data[14+j]<<8)|data[13+j]);
 					Flow.DIS_Y = (int16_t)((data[16+j]<<8)|data[15+j]);
 															
@@ -495,7 +501,6 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 					Flow.DISTANCE_X += flow_time * Flow.DX;
 					Flow.DISTANCE_Y += flow_time * Flow.DY;
 
-
 					Flow.INTEG_Y  += flow_time * Flow.DY_0; 
 					
 					TIME+= flow_time;
@@ -514,19 +519,27 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 				
 		static uint8_t length = 0;
 		//限制范围在0~5米
-		if((((data[10]<<24)|(data[9]<<16)|(data[8]<<8)|data[7])<500)&&(((data[10]<<24)|(data[9]<<16)|(data[8]<<8)|data[7])>0))
-		Flow.ALT=(uint32_t) ((data[10]<<24)|(data[9]<<16)|(data[8]<<8)|data[7]); 
+		uint32_t temp=((data[10]<<24)|(data[9]<<16)|(data[8]<<8)|data[7]);
+		if((temp<500&&(temp>0)))
+		{
+			Flow.ALT=(uint32_t) temp; 
+		}
 		num=5;
+        Flow.ALT = height_filter.f(Flow.ALT);
+        
 		Flow.HISTORY_ALT[length] = Flow.ALT;
 	    length ++;
 		if (length == HISTORY_DATA_LENGTH)
-				length = 0;
-		Flow.ALT_RATE_OF_CHANGE = abs(Flow.ALT	- Flow.HISTORY_ALT[length]);
+		{
+			length = 0;
+		}
 
-		Flow.ALT = height_filter.f(Flow.ALT);
-		
+		Flow.ALT_RATE_OF_CHANGE = abs(Flow.ALT	- Flow.HISTORY_ALT[length]);
         
-								
+		vz_kalman_filter.process(Flow.ALT,flow_time); //更新卡尔曼滤波器
+		Flow.Vz=vz_kalman_filter.GetVelocity(); //获取垂直速度
+
+        // uint8_t last_alt_index = (length + HISTORY_DATA_LENGTH - 2) % HISTORY_DATA_LENGTH; //计算上一次高度值索引	
 	}
 			
 	}

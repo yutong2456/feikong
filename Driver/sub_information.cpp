@@ -62,7 +62,8 @@ void Sub_50HZ_Information_Task(void)
 		altitude_fusioned  =  v->subscribe->getValue<Telemetry::TOPIC_ALTITUDE_FUSIONED>();   //气压计融合高度,用于融合光流模块
 		status_flight      =  v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>();		  //飞行状态，起飞还是降落
 		control_device     =  v->subscribe->getValue<Telemetry::TOPIC_CONTROL_DEVICE>();      //控制模式，未用到
-		//battery_info	   =  v->subscribe->getValue<Telemetry::TOPIC_BATTERY_INFO>();
+		battery_info	   =  v->subscribe->getValue<Telemetry::TOPIC_BATTERY_INFO>();        //电池信息
+        velocity_ground    =  v->subscribe->getValue<Telemetry::TOPIC_VELOCITY>();          //地面速度
 
 		quaternion         =  v->subscribe->getValue<Telemetry::TOPIC_QUATERNION>();	      //飞行器四元数
 		accel_body         =  v->subscribe->getValue<Telemetry::TOPIC_ACCELERATION_BODY>();
@@ -222,7 +223,10 @@ static bool Sub_50HZ_Information_Init()
 				Telemetry::TOPIC_STATUS_FLIGHT,
 				Telemetry::TOPIC_CONTROL_DEVICE,
 				Telemetry::TOPIC_QUATERNION,
-				Telemetry::TOPIC_ACCELERATION_BODY
+				Telemetry::TOPIC_ACCELERATION_BODY,
+				Telemetry::TOPIC_BATTERY_INFO,
+				Telemetry::TOPIC_VELOCITY
+
 			};				
 			int numTopic = sizeof(topicList50Hz) / sizeof(topicList50Hz[0]);
 			bool enableTimestamp = false;

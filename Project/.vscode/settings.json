@@ -5,6 +5,14 @@
         "vector": "cpp",
         "xstring": "cpp",
         "xutility": "cpp",
-        "iosfwd": "cpp"
+        "iosfwd": "cpp",
+        "cstdlib": "cpp",
+        "limits": "cpp",
+        "list": "cpp",
+        "memory": "cpp",
+        "functional": "cpp",
+        "type_traits": "cpp",
+        "xhash": "cpp",
+        "xmemory": "cpp"
     }
 }

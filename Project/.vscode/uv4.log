@@ -2,13 +2,12 @@
 *** Warning: You are compiling one or more files of source type C++ and have selected 'use MicroLIB'. MicroLIB does not support C++!
   
 Build target 'DJI_LIB'
-compiling control.cpp...
-linking...
-.\Objects\osdk_stm32.axf: Error: L6218E: Undefined symbol buzzer_task() (referred from driver.o).
-.\Objects\osdk_stm32.axf: Error: L6218E: Undefined symbol check_control_mode() (referred from driver.o).
-Not enough information to list image symbols.
-Not enough information to list load addresses in the image map.
-Finished: 2 information, 0 warning and 2 error messages.
+compiling data_fusion.cpp...
+..\Driver\data_fusion.cpp(56): error:  #247: variable "x_kalman_filter"  has already been defined
+  xy_KalmanFilter x_kalman_filter(10, 0.1); // 过程噪声q=0.01, 测量噪声r=0.5
+..\Driver\data_fusion.cpp(57): error:  #247: variable "y_kalman_filter"  has already been defined
+  xy_KalmanFilter y_kalman_filter(10, 0.1); // 过程噪声q=0.01, 测量噪声r=0.5
+..\Driver\data_fusion.cpp: 0 warnings, 2 errors
 ".\Objects\osdk_stm32.axf" - 2 Error(s), 0 Warning(s).
 Target not created.
-Build Time Elapsed:  00:00:02
+Build Time Elapsed:  00:00:03

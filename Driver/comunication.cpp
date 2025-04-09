@@ -269,7 +269,7 @@ uint8_t Uart6_DMA_Send(uint8_t *buffer,uint16_t len)
 void UsartConfig()
 {
 		Uart4_Config();   //单片机与N3飞控
-		Usart3_Config();  
+		Usart3_Config();  //云台板
 		Usart6_Config();  //调试
 }
 

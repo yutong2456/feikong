@@ -123,6 +123,7 @@ typedef struct _Flow
     //DX_2，DY_2经过巴特沃斯滤波后的数值，在代码中用来积分和速度环控制
 	float DX;     
 	float DY;
+	float Vz; //垂直速度，高度微分所得，单位厘米/秒
 	
 	int8_t QUALITY;
 	int16_t INTEG_Y;
@@ -264,7 +265,8 @@ public:
 		{0.115, 0.01, 0, 3, 7, 40},          //Pid_velx
 		{0.11, 0.01, 0, 3, 7, 40}          //Pid_vely
 	};
-
+    
+	//比较好的参数，但是有时会颠勺
 	S_PidPara kg_16_406[5] =
 	{
 		//{p,i,d,imax,outmax,I_SeparThresh}

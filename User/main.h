@@ -97,6 +97,8 @@ extern Telemetry::TypeMap<Telemetry::TOPIC_HEIGHT_FUSION>::type height_fusion;
 extern Telemetry::TypeMap<Telemetry::TOPIC_ALTITUDE_FUSIONED>::type altitude_fusioned;
 extern Telemetry::TypeMap<Telemetry::TOPIC_ALTITUDE_BAROMETER>::type altitude_barometer;
 extern Telemetry::TypeMap<Telemetry::TOPIC_CONTROL_DEVICE>::type control_device; 
+extern Telemetry::TypeMap<Telemetry::TOPIC_BATTERY_INFO>::type       	battery_info;
+
 extern float a3height;
 
 extern float last_current_x[50];
