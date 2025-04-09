@@ -70,6 +70,7 @@ void Underlying_initialization()
     //	IWDG_Init();
 
 }
+
 void Loop_Task(void)
 {
     static uint64_t tick[8] = { 0 };
@@ -135,11 +136,11 @@ void Loop_Task(void)
         //  (float) rc_data.throttle, 
         Flow.Vz,
         velocity_ground.data.z, //垂直速度，飞机反馈
-        battery_info.voltage ,   //电池电压
-        Flow.DX,
-        Flow.DY,
-        velocity_ground.data.x, //地面速度，飞机反馈
-        velocity_ground.data.y//地面速度，飞机反馈
+        // battery_info.voltage ,   //电池电压
+        // Flow.DX,
+        // Flow.DY,
+        // velocity_ground.data.x //地面速度，飞机反馈
+        // velocity_ground.data.y//地面速度，飞机反馈
 
 
 

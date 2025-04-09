@@ -158,7 +158,6 @@ void DecomposeAngle(double alpha, double delta, double* xangle, double* yangle)
 //     *yangle = -2 * asin(sin(delta_rad) * sin(alpha_rad)) * 180 / Pi;
 //     *xangle = 2 * asin(sin((90.0 - delta) * Pi / 180) * sin(alpha_rad)) * 180 / Pi;
 // }
-
 //onboard sdk 发送控制飞机位置指令
 void control_task()
 {    
@@ -245,52 +244,54 @@ void control_task()
 
 /*------------------------------ 调用姿态环API控制无人机位置，可以看下控制位置以及高度的API，可以根据自己的需求去修改API------------------------------
 		不动水平方向摇杆的时候，水平位置使用光流数据进行PID控制，不动油门的时候，用激光或者超声波进行垂直方向的速度控制 */	
-		if ((rc_data.pitch != 0 || rc_data.roll != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)//俯仰或横滚不为杆量为0的飞行状态
-		{
-			is_pitch_roll_0 = false;
-			Fixed_point_flag=0;
-	     	if (rc_data.throttle != 0)
-			{
-				//v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
-			    v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE , -rc_data.pitch/REMOTE_TO_ANGLE  , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);	
-			}	
-			else 
-			{
-				//v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
-				v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE  , -rc_data.pitch/REMOTE_TO_ANGLE ,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);	    					 				 
-			}			
-		}
-		else if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)//水平杆量为0 的飞行状态
-		{	
-		    //注意光流最终输出的角度要限制好幅度,包括api其他的角度控制。
-			is_pitch_roll_0 = true;
-			if (rc_data.throttle != 0)
-			{
-				//v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , -Flow.TAR_ANGLE_PITCH + xangle, rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
-				v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
-				Fixed_point_flag=0;
-			}  
-	    	else
-			{
-			   //v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , -Flow.TAR_ANGLE_PITCH + xangle, rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
-				v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
-			}
+		// if ((rc_data.pitch != 0 || rc_data.roll != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)//俯仰或横滚不为杆量为0的飞行状态
+		// {
+		// 	is_pitch_roll_0 = false;
+		// 	Fixed_point_flag=0;
+	    //  	if (rc_data.throttle != 0)
+		// 	{
+		// 		//v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
+		// 	    v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE , -rc_data.pitch/REMOTE_TO_ANGLE  , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);	
+		// 	}	
+		// 	else 
+		// 	{
+		// 		//v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
+		// 		v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE  , -rc_data.pitch/REMOTE_TO_ANGLE ,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);	    					 				 
+		// 	}			
+		// }
+		// else if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)//水平杆量为0 的飞行状态
+		// {	
+		//     //注意光流最终输出的角度要限制好幅度,包括api其他的角度控制。
+		// 	is_pitch_roll_0 = true;
+		// 	if (rc_data.throttle != 0)
+		// 	{
+		// 		//v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , -Flow.TAR_ANGLE_PITCH + xangle, rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
+		// 		v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
+		// 		Fixed_point_flag=0;
+		// 	}  
+	    // 	else
+		// 	{
+		// 	   //v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , -Flow.TAR_ANGLE_PITCH + xangle, rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
+		// 		v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
+		// 	}
 			        					 
-		}
+		// }
 
-        // if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
-        // {
-        //     if (rc_data.throttle != 0)
-        //     {
-        //         v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
+		//ON_GROUND状态和IN_AIR状态的切换是由飞控完成的；如果在On_Ground状态调用API控制，则会自己停桨
+        if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
+        {
+			debug_count++;
+            if (rc_data.throttle != 0)
+            {
+                v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
 			
-        //     }
-        //     else
-        //     {
-        //         v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
+            }
+            else
+            {
+                v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);
 			
-        //     }
-        // }
+            }
+        }
 		
 }
 
@@ -480,7 +481,7 @@ void calculate_position(void)
 
 			//为避免刹车过程发生明显的姿态变化，对速度环输出进行再次限幅
 			//Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out*xy_divisor;
-			Flow.TAR_ANGLE_PITCH=std_lib::constrain<float>(Pid_speed_x.Out*xy_divisor,-Pid_speed_x.Out_Max/6.0f ,Pid_speed_x.Out_Max/6.0f);
+			Flow.TAR_ANGLE_PITCH=std_lib::constrain<float>(Pid_speed_x.Out*xy_divisor,-Pid_speed_x.Out_Max/2.0f ,Pid_speed_x.Out_Max/2.0f);
 			if(Flow.DX < CONTROL_SPEED && Flow.DX > -CONTROL_SPEED)  //20->10   10->5
 			{
 				if (GetSysTick_ms() - tick > CONTROL_TIMEOUT/10)//变慢持续一段时间后，当前位置标记为目标位置，退出刹车进入定点
@@ -541,7 +542,7 @@ void calculate_position(void)
 
 			//为避免刹车过程发生明显的姿态变化，对速度环输出进行再次限幅
 			//Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
-			Flow.TAR_ANGLE_ROLL=std_lib::constrain<float>(Pid_speed_y.Out*xy_divisor,-Pid_speed_y.Out_Max/6.0f ,Pid_speed_y.Out_Max/6.0f);
+			Flow.TAR_ANGLE_ROLL=std_lib::constrain<float>(Pid_speed_y.Out*xy_divisor,-Pid_speed_y.Out_Max/2.0f ,Pid_speed_y.Out_Max/2.0f);
  
 			if(Flow.DY < CONTROL_SPEED && Flow.DY > -CONTROL_SPEED)  //20->10  10->5
 			{
@@ -581,7 +582,7 @@ void calculate_position(void)
 		}
         else if(rc_data.roll!=0) //使用遥控控制时，Y方向控制量赋值为遥控器输出
         {
-           Flow.TAR_ANGLE_ROLL = -rc_data.pitch/REMOTE_TO_ANGLE; //遥控量
+           Flow.TAR_ANGLE_ROLL = -rc_data.roll/REMOTE_TO_ANGLE; //遥控量
         }		
 }
 
