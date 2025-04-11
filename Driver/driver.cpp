@@ -112,9 +112,10 @@ void Loop_Task(void)
     #elif USE_VOFAMONITOR  
 
    /*------------------------------------------PID_X----------------------------------------------------------------*/                                            
-    vofa.sendData<float>((float)Pid_position_x.Current,
+    vofa.sendData<float>(
+        (float)Pid_position_x.Current,
                 Pid_position_x.P_Term,
-                Pid_position_x.I_Term,
+                //Pid_position_x.I_Term,
                 (float)Pid_position_x.Out, 
                 (float)Pid_speed_x.Current,
                 Pid_speed_x.P_Term,
@@ -122,10 +123,10 @@ void Loop_Task(void)
                 (float)Flow.TAR_ANGLE_PITCH, //Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out * xy_divisor，真正给到姿态环的输出
    /*------------------------------------------PID_Y----------------------------------------------------------------*/  
     // vofa.sendData(
-        // (float)Pid_position_y.Current,
-        // (float)Pid_position_y.Out, 
-        // (float)Pid_speed_y.Current,
-        //(float)Flow.TAR_ANGLE_ROLL, //Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出
+        (float)Pid_position_y.Current,
+        (float)Pid_position_y.Out, 
+        (float)Pid_speed_y.Current,
+        (float)Flow.TAR_ANGLE_ROLL //Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出
    /*------------------------------------------PID_Z----------------------------------------------------------------*/  
     // vofa.sendData<float>(
         //  (float)Pid_position_z.Current,
@@ -134,14 +135,28 @@ void Loop_Task(void)
         //  (float) rc_data.pitch,
         //  (float) rc_data.roll,
         //  (float) rc_data.throttle, 
-        Flow.Vz,
-        velocity_ground.data.z, //垂直速度，飞机反馈
+        //Flow.Vz,
+        // Pid_position_z.Target,
+        // Flow.ALT,
+        // Flow.TAR_SPEED_Z
+        // velocity_ground.data.z //垂直速度，飞机反馈
         // battery_info.voltage ,   //电池电压
         // Flow.DX,
         // Flow.DY,
         // velocity_ground.data.x //地面速度，飞机反馈
         // velocity_ground.data.y//地面速度，飞机反馈
-
+    
+        // Flow.DISTANCE_X,
+        // adrc_position_x->u,
+        // Flow.DX_FIX,
+        // adrc_velocity_x->u,
+        // Flow.DISTANCE_Y,
+        // adrc_position_y->u,
+        // Flow.DY_FIX,
+        // adrc_velocity_y->u,
+        // Flow.ALT,
+        // Flow.TAR_ALT,
+        // Flow.TAR_SPEED_Z
 
 
         

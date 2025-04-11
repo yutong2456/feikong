@@ -221,9 +221,9 @@ void control_task()
 			Flow.DETERMINED = false;
     	}
     	else //不动油门时确定测距模块高度为目标高度
-    	{    
+    	{     
     		/* 动油门回中一段时间后(CONTROL_TIMEOUT300ms)再记下目标高度，先让飞机垂直方向上的速度降低，不然立马确认高度反应可能有点剧烈 */
-    		if (GetSysTick_ms() - tick > CONTROL_TIMEOUT*1.5 && Flow.DETERMINED == false)                                                                                                                                                 
+    		if (GetSysTick_ms() - tick > CONTROL_TIMEOUT/8 && Flow.DETERMINED == false)                                                                                                                                                 
     	    {   
 				/* 确定目标高度 */
 				Flow.TAR_ALT = Flow.ALT;
@@ -233,6 +233,7 @@ void control_task()
 				CarPass = false;
 				xy_divisor = 1;
     		}	
+
     	}
 		
 		//计算射击补偿并解算
@@ -280,7 +281,6 @@ void control_task()
 		//ON_GROUND状态和IN_AIR状态的切换是由飞控完成的；如果在On_Ground状态调用API控制，则会自己停桨
         if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
         {
-			debug_count++;
             if (rc_data.throttle != 0)
             {
                 v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);
@@ -292,6 +292,11 @@ void control_task()
 			
             }
         }
+
+		// if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
+        // {
+		// 	v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL  , -Flow.TAR_ANGLE_PITCH , rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z);
+        // }
 		
 }
 
@@ -403,8 +408,6 @@ void calculate_position(void)
 		{
 			frequency_50HZ = 0;
  
-            //油门回中后会首先运行这段代码而后才是刹车，注意注意,所以需要在动油门移动的时候把对应方向的Flow.TAR_POSITION_X清零，
-            //防止油门回中瞬间位置环输出过大,进而导致刹车完成后速度环目标值与当前值输出过大，引起姿态剧烈变换
             if(rc_data.pitch == 0 && last_rc_pitch_x==false)//不动摇杆不刹车的时候跑位置环;
             {
                 Pid_position_x.Target=Flow.TAR_POSITION_X;
@@ -449,13 +452,19 @@ void calculate_position(void)
 			//  }
 
 			/* 油门回中并且目标高度确定，用PID输出控制飞机的垂直方向速度，防止飞机掉高严重 */
-			if (rc_data.throttle == 0 && Flow.DETERMINED == 1)
+			if (rc_data.throttle == 0 && Flow.DETERMINED == 1) //油门回中一段时间后进入该分支,高度环定高
 			{
 				Pid_position_z.Current=Flow.ALT;
 				Pid_position_z.Target=Flow.TAR_ALT;
-				Flow.TAR_SPEED_Z=Pid_position_z.Adjust(); 
+				Flow.TAR_SPEED_Z= Pid_position_z.Adjust() *z_divisor; 
 				Fixed_point_flag=1;
-			}					
+			}
+			else
+			{
+				Flow.TAR_SPEED_Z= 0; 
+
+			}
+
 		}
 		
  /*----------------X方向速度环----------1:刚回中，目标速度设为0用速度环刹车;--------2:目标速度设为x位置环的输出，双环PID定点*/
@@ -481,7 +490,7 @@ void calculate_position(void)
 
 			//为避免刹车过程发生明显的姿态变化，对速度环输出进行再次限幅
 			//Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out*xy_divisor;
-			Flow.TAR_ANGLE_PITCH=std_lib::constrain<float>(Pid_speed_x.Out*xy_divisor,-Pid_speed_x.Out_Max/2.0f ,Pid_speed_x.Out_Max/2.0f);
+			Flow.TAR_ANGLE_PITCH=std_lib::constrain<float>(Pid_speed_x.Out*xy_divisor,-Pid_speed_x.Out_Max/4.0f ,Pid_speed_x.Out_Max/4.0f);
 			if(Flow.DX < CONTROL_SPEED && Flow.DX > -CONTROL_SPEED)  //20->10   10->5
 			{
 				if (GetSysTick_ms() - tick > CONTROL_TIMEOUT/10)//变慢持续一段时间后，当前位置标记为目标位置，退出刹车进入定点
@@ -542,7 +551,7 @@ void calculate_position(void)
 
 			//为避免刹车过程发生明显的姿态变化，对速度环输出进行再次限幅
 			//Flow.TAR_ANGLE_ROLL = Pid_speed_y.Out*xy_divisor;
-			Flow.TAR_ANGLE_ROLL=std_lib::constrain<float>(Pid_speed_y.Out*xy_divisor,-Pid_speed_y.Out_Max/2.0f ,Pid_speed_y.Out_Max/2.0f);
+			Flow.TAR_ANGLE_ROLL=std_lib::constrain<float>(Pid_speed_y.Out*xy_divisor,-Pid_speed_y.Out_Max/4.0f ,Pid_speed_y.Out_Max/4.0f);
  
 			if(Flow.DY < CONTROL_SPEED && Flow.DY > -CONTROL_SPEED)  //20->10  10->5
 			{

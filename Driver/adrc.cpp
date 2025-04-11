@@ -144,8 +144,8 @@ void Fhan_Data::Nolinear_Conbination_ADRC()
    KpTerm = this->beta_1*Fal_ADRC(this->e1,this->alpha1,this->zeta);
    KdTerm = this->beta_2*Fal_ADRC(e2,this->alpha2,this->zeta);
 	 KiTerm += Ki*e1;
-	KiTerm = Constrain_Float(this->KiTerm,-imax,imax);
-  this->u0 = KpTerm + KdTerm +KiTerm;
+	 KiTerm = Constrain_Float(this->KiTerm,-imax,imax);
+   this->u0 = KpTerm + KdTerm +KiTerm;
 
 
   /**********�Ŷ�����*******/

@@ -455,17 +455,19 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 					//获取原始数据
 					Flow.DX_2 = (int16_t)((data[6+j]<<8)|data[5+j]);						
 					Flow.DY_2 = (int16_t)((data[8+j]<<8)|data[7+j]);
-					// //滤波赋值给DX,DY
-					// Flow.DX=vx_lpf.f((float)Flow.DX_2);
-					// Flow.DY=vy_lpf.f((float)Flow.DY_2);
+
+					// Flow.DX=(float)Flow.DX_2;
+					// Flow.DY=(float)Flow.DY_2;
 
 					
 					Flow.DX_FIX =  (int16_t)((data[10+j]<<8)|data[9+j]);
 					Flow.DY_FIX =(int16_t)((data[12+j]<<8)|data[11+j]);
 
 					//滤波赋值给DX,DY
-					Flow.DX=vx_lpf.f((float)Flow.DX_FIX);
-					Flow.DY=vy_lpf.f((float)Flow.DY_FIX);
+					// Flow.DX=vx_lpf.f((float)Flow.DX_FIX);
+					// Flow.DY=vy_lpf.f((float)Flow.DY_FIX);
+					Flow.DX=(float)Flow.DX_FIX;
+					Flow.DY=(float)Flow.DY_FIX;
  
 					Flow.DIS_X = (int16_t)((data[14+j]<<8)|data[13+j]);
 					Flow.DIS_Y = (int16_t)((data[16+j]<<8)|data[15+j]);
@@ -494,12 +496,12 @@ void optical_data_analysis(uint8_t *data , uint8_t len)
 					// data_fusion_y.chagne_R(param_R);
 					
 					//按照光流修正数据进行积分，用DX_2, DY_2做速度环控制，速度数据源不一样，
-					// Flow.DISTANCE_X += flow_time * Flow.DX_FIX;
-					// Flow.DISTANCE_Y += flow_time * Flow.DY_FIX;
+					Flow.DISTANCE_X += flow_time * Flow.DX_FIX;
+					Flow.DISTANCE_Y += flow_time * Flow.DY_FIX;
 
 					//改用DX_2, DY_2滤波之后的速度DX，DY来做积分和速度环控制
-					Flow.DISTANCE_X += flow_time * Flow.DX;
-					Flow.DISTANCE_Y += flow_time * Flow.DY;
+					// Flow.DISTANCE_X += flow_time * Flow.DX;
+					// Flow.DISTANCE_Y += flow_time * Flow.DY;
 
 					Flow.INTEG_Y  += flow_time * Flow.DY_0; 
 					

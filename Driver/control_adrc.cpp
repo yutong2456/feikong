@@ -4,6 +4,8 @@
 #include <math.h>
 #include "adrc.h"
 
+// #define ADRC_adrc
+
 #ifdef ADRC_adrc
 static bool sdk_mode = 0;  //是否进入二次开发代码标志，ture时获取控制权，false时释放控制权
 float last_current_x[50];
@@ -15,6 +17,7 @@ float y_divisor=1;
 float FeedForward = -0.05;
 int   CarPassTimes = 0;
 uint8_t tik=0;
+bool Fixed_point_flag=false;  //定点锁敌标志位，用于锁住敌人，消除水平位移高度变化的影响
 
 int8_t control_flag;
 int8_t one_flag;
@@ -382,20 +385,54 @@ void calculate_position(void)
 
 
 //通过灯是否闪烁判断此时飞控处于onboard sdk模式还是遥控模式
-void control_mode()
+//通过灯是否闪烁判断此时飞控处于onboard sdk模式还是遥控模式
+void check_control_mode()
 {
-    
-		if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)
-		{
-			led_off;
-		}
-		else
-		{
-		    //判断飞机的状态，一定要注意不在sdk模式要释放控制权，防止自己写的东西出问题，与N3飞控通讯失败，没释放控制权会导致飞机按照你最后发的指令一直执行，导致后面其他不可描述的事情发生	
-			v->releaseCtrlAuthority();             
-			led_on;	
-		}
+    if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)
+    {
+        led_off;
+    }
+    else
+    {
+        //判断飞机的状态，一定要注意不在sdk模式要释放控制权，防止自己写的东西出问题，与N3飞控通讯失败，没释放控制权会导致飞机按照你最后发的指令一直执行，导致后面其他不可描述的事情发生 
+        v->releaseCtrlAuthority(); 
+        led_on; 
+    }
 }
+
+void buzzer_task()
+{
+    if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)//SDK模式
+    {   
+        //遥控控制
+        if(rc_data.pitch!=0 || rc_data.roll!=0)
+        {
+          buzzer.SetMultiBeepMode(3,50,20,200);//哔哔哔，哔哔哔,哔哔哔......
+        }
+        else//定点/刹车
+        {
+            // //if(brake_flag==1)//刹车
+            // {
+            //     buzzer.SetMultiBeepMode(2,50,20,200);//哔哔，哔哔，哔哔
+            // }
+            // //else
+            // {
+            //     buzzer.SetMultiBeepMode(1,50,0,50);//哔,哔，哔,......
+            // }
+
+        }
+
+    }
+    else//遥控模式
+    {   
+        v->releaseCtrlAuthority(); 
+
+        buzzer.SetMultiBeepMode(4,50,20,200);//哔哔哔哔，哔哔哔哔
+    }
+   
+
+}
+
 
 
 void blink(void)//指示灯闪烁任务

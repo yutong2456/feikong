@@ -31,7 +31,7 @@
 #define MAIN_H
 
 #define PID_pid
-// #define ADRC_adrc
+//#define ADRC_adrc
 
 #include "Activate.h"
 #include "BspUsart.h"
