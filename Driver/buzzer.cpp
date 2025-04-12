@@ -50,11 +50,9 @@ void Buzzer_gpio_Config(void) //PB4
 {
     GPIO_InitTypeDef GPIO_InitStructure;
 
-    // 启用 GPIOD 的时钟
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOB, ENABLE);
 
-    // 配置 GPIOD 的引脚 2 为推挽输出
-    GPIO_InitStructure.GPIO_Pin   = GPIO_Pin_4;        // 引脚4
+    GPIO_InitStructure.GPIO_Pin   = GPIO_Pin_4 | GPIO_Pin_3;        // 引脚4
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_OUT;     // 普通输出模式
     GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;  // 输出速度 50MHz
     GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;     // 推挽输出
@@ -62,7 +60,9 @@ void Buzzer_gpio_Config(void) //PB4
     GPIO_Init(GPIOB, &GPIO_InitStructure);
 
     // 设置初始状态为高电平
-    GPIO_ResetBits(GPIOD, GPIO_Pin_2);
+    GPIO_SetBits(GPIOB, GPIO_Pin_3);
+    GPIO_SetBits(GPIOB, GPIO_Pin_4);  
+
 }
 /**
  * @brief 
@@ -70,14 +70,7 @@ void Buzzer_gpio_Config(void) //PB4
  */
 void buzzer_Ctrl(bool state)
 {
-    if (state)
-    {
-        GPIO_SetBits(GPIOB, GPIO_Pin_4);  
-    }
-    else
-    {
-        GPIO_ResetBits(GPIOB, GPIO_Pin_4); 
-    }
+    GPIO_WriteBit(GPIOB, GPIO_Pin_4, (BitAction)!state); // 直接设置引脚状态
 }
 
 
@@ -111,17 +104,36 @@ void Buzzer_Classdef::Set_mode(float frequency, float duty_cycle)
 
 void Buzzer_Classdef::SetMultiBeepMode(uint8_t beep_count,uint32_t pulse_ms,uint32_t interval_ms,uint32_t silent_ms) 
 {
+
+    // 检查是否与上一次的参数相同
+    if (beep_count == last_beep_count &&
+        pulse_ms == last_pulse_ms &&
+        interval_ms == last_interval_ms &&
+        silent_ms == last_silent_ms) 
+    {
+        return; // 参数相同，直接返回，不重复设置
+    }
+
+
+
     // 参数校验
     total_beeps = (beep_count > 0) ? beep_count : 1;
     pulse_duration = (pulse_ms > 0) ? pulse_ms : 10;
     interval_duration = interval_ms;
     cycle_silent = silent_ms;
 
+    last_beep_count = beep_count;       // 缓存上一次的脉冲次数
+    last_pulse_ms = pulse_ms;           // 缓存上一次的脉冲持续时间
+    last_interval_ms = interval_ms;    // 缓存上一次的脉冲间隔时间
+    last_silent_ms = silent_ms;        // 缓存上一次的静音时间
+
     // 状态初始化
     current_beep = 0;
     state = State::BeepOn;
     set_state(true);
     next_toggle = GetTick() + pulse_duration;
+
+
 }
 void Buzzer_Classdef::stop() 
 {
@@ -133,7 +145,7 @@ void Buzzer_Classdef::update()
 {
     if (state == State::Idle) return;
     
-    const uint64_t now = GetTick();
+    now = GetTick();
     if (now < next_toggle) return;
 
     switch (state) 
@@ -155,7 +167,8 @@ void Buzzer_Classdef::update()
 }
 
 void Buzzer_Classdef::handleBeepOnState(uint64_t now) 
-{
+{  
+    
     set_state(false);
     current_beep++;
     

@@ -11,6 +11,7 @@ class Buzzer_Classdef;
 
 void Buzzer_gpio_Config(void);
 extern Buzzer_Classdef buzzer;
+void buzzer_Ctrl(bool state);
 
 /**
  * @brief 有源蜂鸣器类
@@ -70,6 +71,14 @@ private:
     uint32_t pulse_duration;    // 单次脉冲持续时间(ms)
     uint32_t interval_duration; // 脉冲间间隔(ms)
     uint32_t cycle_silent;      // 周期静音时间(ms)
+
+    uint8_t last_beep_count = 0;       // 缓存上一次的脉冲次数
+    uint32_t last_pulse_ms = 0;       // 缓存上一次的脉冲持续时间
+    uint32_t last_interval_ms = 0;    // 缓存上一次的脉冲间隔时间
+    uint32_t last_silent_ms = 0;      // 缓存上一次的静音时间
+    
+    uint64_t now;
+
 
 };
 

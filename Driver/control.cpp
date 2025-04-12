@@ -4,6 +4,8 @@
 #include <math.h>
 #include "SecondButterworthLPF.h"
 #include "global_variable.h"
+#include "adrc.h"
+
 
 #ifdef PID_pid
 bool auto_success_flag =false;
@@ -76,6 +78,8 @@ bool flowTruth_y=true;
 bool x_brake_flag=false;
 bool y_brake_flag=false;
 
+float control_dt; //adrc的dt
+uint64_t control_tick; //adrc的时间戳
 float FeedForward = -0.05;  
 /**
  * @brief pid对象加载pid参数
@@ -131,6 +135,11 @@ void pid_config()
     PIDParam_Load(&Pid_position_z,PID_Param.kg_16_406[Index_Z]);
     PIDParam_Load(&Pid_speed_x,PID_Param.kg_16_406[Index_Vx]);
     PIDParam_Load(&Pid_speed_y,PID_Param.kg_16_406[Index_Vy]);
+    
+	for(int j=0;j<10;j++)
+	{
+		*((float*)adrc_position_z + j) = ADRC_Unit[2][j];
+	}
     
 }
 
@@ -407,6 +416,8 @@ void calculate_position(void)
 		if (frequency_50HZ == 2)//高度位置&水平位置环采用50HZ执行频率，水平位置的速度环使用100HZ
 		{
 			frequency_50HZ = 0;
+			control_dt = (GetSysTick_ms() - control_tick)/1000.f;
+			control_tick = GetSysTick_ms();
  
             if(rc_data.pitch == 0 && last_rc_pitch_x==false)//不动摇杆不刹车的时候跑位置环;
             {
@@ -454,10 +465,17 @@ void calculate_position(void)
 			/* 油门回中并且目标高度确定，用PID输出控制飞机的垂直方向速度，防止飞机掉高严重 */
 			if (rc_data.throttle == 0 && Flow.DETERMINED == 1) //油门回中一段时间后进入该分支,高度环定高
 			{
-				Pid_position_z.Current=Flow.ALT;
-				Pid_position_z.Target=Flow.TAR_ALT;
-				Flow.TAR_SPEED_Z= Pid_position_z.Adjust() *z_divisor; 
-				Fixed_point_flag=1;
+
+				// Pid_position_z.Current=Flow.ALT;
+				// Pid_position_z.Target=Flow.TAR_ALT;
+				// Flow.TAR_SPEED_Z= Pid_position_z.Adjust() *z_divisor; 
+				// Fixed_point_flag=1;
+
+				adrc_position_z->ADRC_Control(Flow.TAR_ALT,Flow.ALT,(float)2024,control_dt,0);
+				Flow.TAR_SPEED_Z=adrc_position_z->u; 
+		        Fixed_point_flag=1;
+
+
 			}
 			else
 			{
@@ -474,6 +492,7 @@ void calculate_position(void)
 		if (last_rc_pitch_x == true && rc_data.pitch == 0)//刚回中一段时间，目标速度置为0
 		{
 			static uint64_t tick = 0;          //用于记录变慢的时刻    
+			x_brake_flag=1;
 
 			static bool  runOnce_flag = false; //进入刹车仅需运行一次的代码:清除定点时的积分  
 			if(runOnce_flag==false)
@@ -509,6 +528,7 @@ void calculate_position(void)
 	
 					tick = GetSysTick_ms();
 					Fixed_point_flag=1;
+					x_brake_flag=0;
 				}
 			}
 			else
@@ -535,7 +555,7 @@ void calculate_position(void)
         if(last_rc_roll_y == true && rc_data.roll == 0 )  //速度环刹车
 		{
 			static uint64_t tick = 0;          //用于记录变慢的时刻
-			
+			y_brake_flag=1;
 			static bool  runOnce_flag = false; //进入刹车仅需运行一次的代码:清除定点时的积分  
 			if(runOnce_flag==false)
 			{
@@ -571,6 +591,7 @@ void calculate_position(void)
 
 					tick = GetSysTick_ms();
 					Fixed_point_flag=1;
+					y_brake_flag=0;
 				}
 			}
 			else
@@ -598,6 +619,8 @@ void calculate_position(void)
 
 //通过灯是否闪烁判断此时飞控处于onboard sdk模式还是遥控模式
 //通过灯是否闪烁判断此时飞控处于onboard sdk模式还是遥控模式
+uint8_t debug_a=0;
+uint32_t debug_b,c,d;
 void check_control_mode()
 {
     if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)
@@ -614,34 +637,38 @@ void check_control_mode()
 
 void buzzer_task()
 {
+	//buzzer.SetMultiBeepMode(debug_a,debug_b,c,d);
     if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)//SDK模式
     {   
         //遥控控制
         if(rc_data.pitch!=0 || rc_data.roll!=0)
         {
-          buzzer.SetMultiBeepMode(3,50,20,200);//哔哔哔，哔哔哔,哔哔哔......
+          buzzer.SetMultiBeepMode(3,200,10,1000);//哔哔哔，哔哔哔,哔哔哔......
         }
         else//定点/刹车
         {
-            // //if(brake_flag==1)//刹车
-            // {
-            //     buzzer.SetMultiBeepMode(2,50,20,200);//哔哔，哔哔，哔哔
-            // }
-            // //else
-            // {
-            //     buzzer.SetMultiBeepMode(1,50,0,50);//哔,哔，哔,......
-            // }
+		  
+            if(x_brake_flag==1||y_brake_flag==1)//刹车
+            {
+                buzzer.SetMultiBeepMode(2,200,10,1000);//哔哔，哔哔，哔哔
+            }
+            //else
+            {
+                buzzer.SetMultiBeepMode(1,200,10,1000);//哔,哔，哔,......
+            }
 
         }
 
     }
     else//遥控模式
     {   
-        v->releaseCtrlAuthority(); 
+        //v->releaseCtrlAuthority(); 
 
-        buzzer.SetMultiBeepMode(4,50,20,200);//哔哔哔哔，哔哔哔哔
+       // buzzer.SetMultiBeepMode(4,200,10,1000);//哔哔哔哔，哔哔哔哔
+	   	buzzer.SetMultiBeepMode(20,100,50,0);
+
     }
-   
+	 buzzer.update(); 
 
 }
 
@@ -649,41 +676,30 @@ void buzzer_task()
 void blink(void)//指示灯闪烁任务
 {
 		static uint64_t tick = 0;	
-		static uint8_t toggle = 0;
-		if(autoflighting)
+		if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)//SDK模式
 		{
-			if(GetSysTick_ms() - tick >= 1000)
+			if(CarPass)
 			{
-					
-				toggle = ~toggle;
-				if(toggle)
+				if(GetSysTick_ms() - tick >= 100)
 				{
-					led_off;
-				}
-				else
-				{
-					led_on;
+					led_toggle;
 				}
 
-			    tick = GetSysTick_ms();	
 			}
-		}
-		if(CarPass)//如果底下有车子经过，指示灯闪烁
+			else
+			{//1s翻转一次
+				if(GetSysTick_ms() - tick >= 1000)
+				{
+					led_toggle;
+				}
+			}
+		} 
+		else
 		{
-			if(GetSysTick_ms() - tick >= 100)
-			{
-				toggle = ~toggle;
-				if(toggle)
-				{
-					led_off;
-				}
-				else
-				{
-					led_on;
-				}
-				tick = GetSysTick_ms();	
-			}
-		}
+			led_on;
+		} 
+
+		
 
 
 }

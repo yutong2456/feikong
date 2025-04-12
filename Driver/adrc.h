@@ -97,7 +97,7 @@ extern Fhan_Data* adrc_position_y;
 extern Fhan_Data* adrc_position_z;
 extern Fhan_Data* adrc_velocity_x;
 extern Fhan_Data* adrc_velocity_y;
-
+extern float ADRC_Unit[5][10];
 extern void ADRC_Init(Fhan_Data *fhan_Input1,Fhan_Data *fhan_Input2,Fhan_Data *fhan_Input3);
 
 #endif
