@@ -38,7 +38,7 @@ void Underlying_initialization()
     Nvic_Init();
     Timer_Condfig();
     Led_Gpio_Config();
-    Buzzer_gpio_Config();
+    //Buzzer_gpio_Config();
     Optical_Usart_Init();
     UsartConfig();
     
@@ -78,7 +78,7 @@ void Loop_Task(void)
     {
         control_task();
         //IWDG_ReloadCounter();
-        buzzer_task();
+        blink();
         tick[0] = v->protocolLayer->getDriver()->getTimeStamp();
     }
 
@@ -99,6 +99,7 @@ void Loop_Task(void)
     if (v->protocolLayer->getDriver()->getTimeStamp() - tick[3] >= 250) // 4HZ模式查询，添加led/蜂鸣器用于判断是否进入了SDK模式
     {
         check_control_mode();
+        
         //buzzer_task();
         tick[3] = v->protocolLayer->getDriver()->getTimeStamp();
     }
@@ -128,8 +129,12 @@ void Loop_Task(void)
         (float)Pid_position_y.Out, 
         (float)Pid_speed_y.Current,
         (float)Flow.TAR_ANGLE_ROLL ,//Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出,
-        adrc_position_z->z2
-   /*------------------------------------------PID_Z----------------------------------------------------------------*/  
+        adrc_position_z->z2,
+   /*------------------------------------------PID_Z----------------------------------------------------------------*/ 
+        Flow.ALT,
+        Flow.TAR_ALT
+
+
     // vofa.sendData<float>(
         //  (float)Pid_position_z.Current,
         //  (float)Pid_position_z.Target,

@@ -130,11 +130,17 @@ void pid_config()
     // PIDParam_Load(&Pid_speed_x,PID_Param.kg_16[Index_Vx]);
     // PIDParam_Load(&Pid_speed_y,PID_Param.kg_16[Index_Vy]);
 
-    PIDParam_Load(&Pid_position_x,PID_Param.kg_16_406[Index_X]);
-    PIDParam_Load(&Pid_position_y,PID_Param.kg_16_406[Index_Y]);
-    PIDParam_Load(&Pid_position_z,PID_Param.kg_16_406[Index_Z]);
-    PIDParam_Load(&Pid_speed_x,PID_Param.kg_16_406[Index_Vx]);
-    PIDParam_Load(&Pid_speed_y,PID_Param.kg_16_406[Index_Vy]);
+    // PIDParam_Load(&Pid_position_x,PID_Param.kg_16_406[Index_X]);
+    // PIDParam_Load(&Pid_position_y,PID_Param.kg_16_406[Index_Y]);
+    // PIDParam_Load(&Pid_position_z,PID_Param.kg_16_406[Index_Z]);
+    // PIDParam_Load(&Pid_speed_x,PID_Param.kg_16_406[Index_Vx]);
+    // PIDParam_Load(&Pid_speed_y,PID_Param.kg_16_406[Index_Vy]);
+
+	PIDParam_Load(&Pid_position_x,PID_Param.kg_16_413[Index_X]);
+    PIDParam_Load(&Pid_position_y,PID_Param.kg_16_413[Index_Y]);
+    PIDParam_Load(&Pid_position_z,PID_Param.kg_16_413[Index_Z]);
+    PIDParam_Load(&Pid_speed_x,PID_Param.kg_16_413[Index_Vx]);
+    PIDParam_Load(&Pid_speed_y,PID_Param.kg_16_413[Index_Vy]);
     
 	for(int j=0;j<10;j++)
 	{
@@ -466,16 +472,14 @@ void calculate_position(void)
 			if (rc_data.throttle == 0 && Flow.DETERMINED == 1) //油门回中一段时间后进入该分支,高度环定高
 			{
 
-				// Pid_position_z.Current=Flow.ALT;
-				// Pid_position_z.Target=Flow.TAR_ALT;
-				// Flow.TAR_SPEED_Z= Pid_position_z.Adjust() *z_divisor; 
-				// Fixed_point_flag=1;
+				Pid_position_z.Current=Flow.ALT;
+				Pid_position_z.Target=Flow.TAR_ALT;
+				Flow.TAR_SPEED_Z= Pid_position_z.Adjust() *z_divisor; 
+				Fixed_point_flag=1;
 
-				adrc_position_z->ADRC_Control(Flow.TAR_ALT,Flow.ALT,(float)2024,control_dt,0);
-				Flow.TAR_SPEED_Z=adrc_position_z->u; 
-		        Fixed_point_flag=1;
-
-
+				// adrc_position_z->ADRC_Control(Flow.TAR_ALT,Flow.ALT,(float)2024,control_dt,0);
+				// Flow.TAR_SPEED_Z=adrc_position_z->u; 
+		        // Fixed_point_flag=1;
 			}
 			else
 			{
@@ -618,7 +622,6 @@ void calculate_position(void)
 
 
 //通过灯是否闪烁判断此时飞控处于onboard sdk模式还是遥控模式
-//通过灯是否闪烁判断此时飞控处于onboard sdk模式还是遥控模式
 uint8_t debug_a=0;
 uint32_t debug_b,c,d;
 void check_control_mode()
@@ -682,6 +685,7 @@ void blink(void)//指示灯闪烁任务
 			{
 				if(GetSysTick_ms() - tick >= 100)
 				{
+					tick=GetSysTick_ms();
 					led_toggle;
 				}
 
@@ -690,6 +694,7 @@ void blink(void)//指示灯闪烁任务
 			{//1s翻转一次
 				if(GetSysTick_ms() - tick >= 1000)
 				{
+					tick=GetSysTick_ms();
 					led_toggle;
 				}
 			}
