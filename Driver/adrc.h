@@ -89,6 +89,8 @@ void Fhan_ADRC(float expect_ADRC);
 void ADRC_Control(float expect_ADRC,float feedback,float _speed,float dt,float _angle);
 void Set_Beta_3(float _beta1,float _beta2,float _beta3,float _esomax,float _umax, float _k_angle,float _punish_max);
 void Error_Cal(float Target,float Current);
+void Reset();
+
 };
 
 

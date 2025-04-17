@@ -341,12 +341,24 @@ void calculate_position(void)
 			adrc_velocity_x->ADRC_Control(adrc_position_x->u, Flow.DX_FIX,0, control_dt, pitch);
             Flow.TAR_ANGLE_PITCH = adrc_velocity_x->u*xy_divisor*x_divisor;
 		}
+		else
+		{
+			Flow.DISTANCE_X=0;
+			adrc_position_x->Reset();
+			adrc_velocity_x->Reset();
+		}
 
 		if(rc_data.roll==0 && ROLL_ ==false) // ROLL_ ==false说明没动过ROLL，或者已经回中刹车完成，定点
 		{
 			adrc_position_y->ADRC_Control(Flow.TAR_POSITION_Y,Flow.DISTANCE_Y,Flow.DY_FIX,control_dt,roll);
 			adrc_velocity_y->ADRC_Control(adrc_position_y->u, Flow.DY_FIX,0, control_dt, roll);
 			Flow.TAR_ANGLE_ROLL = adrc_velocity_y->u*xy_divisor*y_divisor;
+		}
+		else
+		{
+			Flow.DISTANCE_Y=0;
+			adrc_position_y->Reset();
+			adrc_velocity_y->Reset();
 		}
 	
 		if ( rc_data.throttle == 0 &&Flow.DETERMINED == 1)

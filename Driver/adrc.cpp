@@ -168,7 +168,7 @@ void Fhan_Data::ADRC_Control(float expect_ADRC,float feedback,float _speed,float
       过度期望信号x1，过度期望微分信号x2
       ******/
       Fhan_ADRC(expect_ADRC);
-
+      
    /*自抗扰控制器第2步*/
     /************系统输出值为反馈量，状态反馈，ESO扩张状态观测器的输入*********/
       this->y=feedback;
@@ -218,7 +218,29 @@ void Fhan_Data::Set_Beta_3(float _beta1,float _beta2,float _beta3,float _esomax,
   k_angle = _k_angle;
   punish_max = _punish_max;
 }
+void Fhan_Data::Reset()
+{
+    // 重置跟踪微分器状态
+    this->x1 = 0; // 初始位置设为 0
+    this->x2 = 0; // 初始速度设为 0
 
+    // 重置扩张状态观测器状态
+    this->z1 = 0; // 初始位置设为 0
+    this->z2 = 0; // 初始速度设为 0
+    this->z3 = 0; // 初始加速度设为 0
+
+    // 重置误差项
+    this->e0 = 0;
+    this->e1 = 0;
+    this->e2 = 0;
+
+    // 重置积分项
+    this->KiTerm = 0;
+
+    // 重置控制输出
+    this->u0 = 0;
+    this->u = 0;
+}
 void Fhan_Data::Error_Cal(float Target,float Current)
 {
 	this->error=abs(Current-Target);
