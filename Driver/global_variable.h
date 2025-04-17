@@ -159,11 +159,13 @@ struct S_PidPara
     float Out_Max;
     float I_SeparThresh;
 };
-#define Index_X  PID_Parameter_ClassDef::X
-#define Index_Y  PID_Parameter_ClassDef::Y
-#define Index_Z  PID_Parameter_ClassDef::Z
-#define Index_Vx PID_Parameter_ClassDef::Vx
-#define Index_Vy PID_Parameter_ClassDef::Vy
+#define Index_X  0
+#define Index_Y  1
+#define Index_Z  2
+#define Index_Vx 3
+#define Index_Vy 4
+
+
 //管理PID参数
 class PID_Parameter_ClassDef
 {
@@ -181,124 +183,124 @@ public:
 	S_PidPara brake_SeppdLoop={0.1, 0, 0, 0, 0.5, 400};	
     
      //无云台无弹丸
-	S_PidPara kg_10[5] = 
-	{   
-		//{p,i,d,imax,outmax,I_SeparThresh}
-		{1.3, 0, 0, 0, 15, 400},             //Pid_posx
-		{1.5, 0, 0, 0, 15, 400},             //Pid_posy
-		{0.03, 0, 0, 0, 1, 0},               //Pid_posz
-		{0.1, 0.04, 0, 1.8, 4, 40},          //Pid_velx
-		{0.12, 0.04, 0, 1.2, 4, 40}          //Pid_vely
+	// S_PidPara kg_10[5] = 
+	// {   
+	// 	//{p,i,d,imax,outmax,I_SeparThresh}
+	// 	{1.3, 0, 0, 0, 15, 400},             //Pid_posx
+	// 	{1.5, 0, 0, 0, 15, 400},             //Pid_posy
+	// 	{0.03, 0, 0, 0, 1, 0},               //Pid_posz
+	// 	{0.1, 0.04, 0, 1.8, 4, 40},          //Pid_velx
+	// 	{0.12, 0.04, 0, 1.2, 4, 40}          //Pid_vely
 
-	};
+	// };
     //有云台无弹丸
-	S_PidPara kg_13[5] = 
-	{
-		//{p,i,d,imax,outmax,I_SeparThresh}
-		{1.3, 0, 0, 0, 15, 400},             //Pid_posx
-		{1.5, 0, 0, 0, 15, 400},             //Pid_posy
-		{0.03, 0, 0, 0, 1, 0},               //Pid_posz
-		{0.1, 0.04, 0, 1.8, 4, 40},          //Pid_velx
-		{0.12, 0.04, 0, 1.2, 4, 40}          //Pid_vely
-	};
+	// S_PidPara kg_13[5] = 
+	// {
+	// 	//{p,i,d,imax,outmax,I_SeparThresh}
+	// 	{1.3, 0, 0, 0, 15, 400},             //Pid_posx
+	// 	{1.5, 0, 0, 0, 15, 400},             //Pid_posy
+	// 	{0.03, 0, 0, 0, 1, 0},               //Pid_posz
+	// 	{0.1, 0.04, 0, 1.8, 4, 40},          //Pid_velx
+	// 	{0.12, 0.04, 0, 1.2, 4, 40}          //Pid_vely
+	// };
     //有云台有弹丸(1000发)
-	S_PidPara kg_16[5] =
-	{
-		//{p,i,d,imax,outmax,I_SeparThresh}
-		{1, 0, 0, 0, 15, 400},               //posx
-		{1.5, 0, 0, 0, 15, 400},             //posy
-		{0.03, 0, 0, 0, 1, 0},               //posz
+	// S_PidPara kg_16[5] =
+	// {
+	// 	//{p,i,d,imax,outmax,I_SeparThresh}
+	// 	{1, 0, 0, 0, 15, 400},               //posx
+	// 	{1.5, 0, 0, 0, 15, 400},             //posy
+	// 	{0.03, 0, 0, 0, 1, 0},               //posz
 
-		{0.1, 0.04, 0, 1.8, 4, 40},          //velx
-		{0.12, 0.04, 0, 1.2, 4, 40}          //vely
+	// 	{0.1, 0.04, 0, 1.8, 4, 40},          //velx
+	// 	{0.12, 0.04, 0, 1.2, 4, 40}          //vely
         
-		//25/4/3
-		// //{p,i,d,imax,outmax,I_SeparThresh}
-		// {0.9, 0, 0, 0, 20, 400},               //posx
-		// {0.9, 0, 0, 0, 20, 400},             //posy
-		// {0.02, 0, 0, 0, 1, 0},               //posz
-		// {0.1, 0.01, 0, 1.2, 6, 40},          //velx
-		// {0.1, 0.01, 0, 1.2, 6, 40}          //vely
-	};
+	// 	//25/4/3
+	// 	// //{p,i,d,imax,outmax,I_SeparThresh}
+	// 	// {0.9, 0, 0, 0, 20, 400},               //posx
+	// 	// {0.9, 0, 0, 0, 20, 400},             //posy
+	// 	// {0.02, 0, 0, 0, 1, 0},               //posz
+	// 	// {0.1, 0.01, 0, 1.2, 6, 40},          //velx
+	// 	// {0.1, 0.01, 0, 1.2, 6, 40}          //vely
+	// };
 	//有云台有弹丸(1300发)
-	S_PidPara kg_17[5] =
-	{
-		//{p,i,d,imax,outmax,I_SeparThresh}
-		{1, 0, 0, 0, 15, 400},               //Pid_posx
-		{1.5, 0, 0, 0, 15, 400},             //Pid_posy
-		{0.03, 0, 0, 0, 1, 0},               //Pid_posz
+	// S_PidPara kg_17[5] =
+	// {
+	// 	//{p,i,d,imax,outmax,I_SeparThresh}
+	// 	{1, 0, 0, 0, 15, 400},               //Pid_posx
+	// 	{1.5, 0, 0, 0, 15, 400},             //Pid_posy
+	// 	{0.03, 0, 0, 0, 1, 0},               //Pid_posz
 
-		{0.1, 0.04, 0, 1.8, 4, 40},          //Pid_velx
-		{0.12, 0.04, 0, 1.2, 4, 40}          //Pid_vely
-	};
+	// 	{0.1, 0.04, 0, 1.8, 4, 40},          //Pid_velx
+	// 	{0.12, 0.04, 0, 1.2, 4, 40}          //Pid_vely
+	// };
 
-	S_PidPara kg_16_deepseek_recom[5] =
-	{
-		//{p,i,d,imax,outmax,I_SeparThresh}
-		{0.25, 0, 0.3, 40, 80, 400},               //Pid_posx, kp:0.2~0.3;kd:0.25~~0.35
-		{0.25, 0, 0.3, 40, 80, 400},             //Pid_posy  ,kp:0.2~0.3;kd:0.25~~0.35 
-		{0.03, 0, 0, 0, 1, 0},               //Pid_posz     
+	// S_PidPara kg_16_deepseek_recom[5] =
+	// {
+	// 	//{p,i,d,imax,outmax,I_SeparThresh}
+	// 	{0.25, 0, 0.3, 40, 80, 400},               //Pid_posx, kp:0.2~0.3;kd:0.25~~0.35
+	// 	{0.25, 0, 0.3, 40, 80, 400},             //Pid_posy  ,kp:0.2~0.3;kd:0.25~~0.35 
+	// 	{0.03, 0, 0, 0, 1, 0},               //Pid_posz     
 
-		{0.2, 0, 0.1, 5, 10, 40},          //Pid_velx   kp:0.15~0.25;kd:0.08~0.12
-		{0.2, 0, 0.1, 5, 10, 40}          //Pid_vely    kp:0.15~0.25;kd:0.08~0.12
-	};
+	// 	{0.2, 0, 0.1, 5, 10, 40},          //Pid_velx   kp:0.15~0.25;kd:0.08~0.12
+	// 	{0.2, 0, 0.1, 5, 10, 40}          //Pid_vely    kp:0.15~0.25;kd:0.08~0.12
+	// };
     
 	//23分区赛参数
-	S_PidPara kg_16_oldfly_fqs[5] =
-	{
-		//{p,i,d,imax,outmax,I_SeparThresh}
-		{0.7, 0, 0, 70, 300, 400},               //Pid_posx
-		{0.675, 0, 0, 70, 300, 400},             //Pid_posy
-		{0.02, 0, 0, 0, 1, 0},               //Pid_posz
+	// S_PidPara kg_16_oldfly_fqs[5] =
+	// {
+	// 	//{p,i,d,imax,outmax,I_SeparThresh}
+	// 	{0.7, 0, 0, 70, 300, 400},               //Pid_posx
+	// 	{0.675, 0, 0, 70, 300, 400},             //Pid_posy
+	// 	{0.02, 0, 0, 0, 1, 0},               //Pid_posz
 
-		{0.115, 0, 0, 3, 7, 40},          //Pid_velx
-		{0.11, 0, 0, 3, 7, 40}          //Pid_vely
-	};
+	// 	{0.115, 0, 0, 3, 7, 40},          //Pid_velx
+	// 	{0.11, 0, 0, 3, 7, 40}          //Pid_vely
+	// };
 
-	S_PidPara kg_13_403[5] =
-	{
-		//{p,i,d,imax,outmax,I_SeparThresh}
-		{0.7, 0, 0, 70, 300, 400},               //Pid_posx
-		{0.7, 0, 0, 70, 300, 400},             //Pid_posy
-		{0.02, 0, 0, 0, 1, 0},               //Pid_posz
+	// S_PidPara kg_13_403[5] =
+	// {
+	// 	//{p,i,d,imax,outmax,I_SeparThresh}
+	// 	{0.7, 0, 0, 70, 300, 400},               //Pid_posx
+	// 	{0.7, 0, 0, 70, 300, 400},             //Pid_posy
+	// 	{0.02, 0, 0, 0, 1, 0},               //Pid_posz
 
-		{0.115, 0.01, 0, 3, 7, 40},          //Pid_velx
-		{0.11, 0.01, 0, 3, 7, 40}          //Pid_vely
-	};
+	// 	{0.115, 0.01, 0, 3, 7, 40},          //Pid_velx
+	// 	{0.11, 0.01, 0, 3, 7, 40}          //Pid_vely
+	// };
     
 	//比较好的参数，但是有时会颠勺
-	S_PidPara kg_16_406[5] =
-	{
-		//{p,i,d,imax,outmax,I_SeparThresh}
-		{0.8, 0, 0, 5, 30, 400},               //Pid_posx
-		{0.8, 0, 0, 5, 30, 400},             //Pid_posy
-		{0.02, 0, 0, 0, 1, 0},               //Pid_posz
+	// S_PidPara kg_16_406[5] =
+	// {
+	// 	//{p,i,d,imax,outmax,I_SeparThresh}
+	// 	{0.8, 0, 0, 5, 30, 400},               //Pid_posx
+	// 	{0.8, 0, 0, 5, 30, 400},             //Pid_posy
+	// 	{0.02, 0, 0, 0, 1, 0},               //Pid_posz
 
-		{0.11, 0.2, 0, 3, 7, 40},          //Pid_velx
-		{0.11, 0.2, 0, 3, 7, 40}          //Pid_vely
-	};
+	// 	{0.11, 0.2, 0, 3, 7, 40},          //Pid_velx
+	// 	{0.11, 0.2, 0, 3, 7, 40}          //Pid_vely
+	// };
 
-	S_PidPara kg_16_407[5] =
-	{
-		//{p,i,d,imax,outmax,I_SeparThresh}
-		{0.8, 0, 0, 5, 30, 400},               //Pid_posx
-		{0.8, 0, 0, 5, 30, 400},             //Pid_posy
-		{0.02, 0, 0, 0, 1, 0},               //Pid_posz
+	// S_PidPara kg_16_407[5] =
+	// {
+	// 	//{p,i,d,imax,outmax,I_SeparThresh}
+	// 	{0.8, 0, 0, 5, 30, 400},               //Pid_posx
+	// 	{0.8, 0, 0, 5, 30, 400},             //Pid_posy
+	// 	{0.02, 0, 0, 0, 1, 0},               //Pid_posz
 
-		{0.07, 0.3, 0, 3, 7, 40},          //Pid_velx
-		{0.07, 0.3, 0, 3, 7, 40}          //Pid_vely
-	};
+	// 	{0.07, 0.3, 0, 3, 7, 40},          //Pid_velx
+	// 	{0.07, 0.3, 0, 3, 7, 40}          //Pid_vely
+	// };
 
-	S_PidPara kg_16_410[5] =
-	{
-		//{p,i,d,imax,outmax,I_SeparThresh}
-		{1.5, 0, 0, 5, 30, 400},               //Pid_posx
-		{1.5, 0, 0, 5, 30, 400},             //Pid_posy
-		{0.025, 0, 0, 0, 1, 0},               //Pid_posz
+	// S_PidPara kg_16_410[5] =
+	// {
+	// 	//{p,i,d,imax,outmax,I_SeparThresh}
+	// 	{1.5, 0, 0, 5, 30, 400},               //Pid_posx
+	// 	{1.5, 0, 0, 5, 30, 400},             //Pid_posy
+	// 	{0.025, 0, 0, 0, 1, 0},               //Pid_posz
 
-		{0.07, 0.25, 0, 3, 7, 40},          //Pid_velx
-		{0.07, 0.25, 0, 3, 7, 40}          //Pid_vely
-	};
+	// 	{0.07, 0.25, 0, 3, 7, 40},          //Pid_velx
+	// 	{0.07, 0.25, 0, 3, 7, 40}          //Pid_vely
+	// };
 
 	S_PidPara kg_16_413[5] =
 	{
@@ -311,7 +313,59 @@ public:
 		{0.12, 0.01, 0, 2, 6, 40}          //Pid_vely
 	};
 
+	S_PidPara kg_16_417[5] =
+	{
+		//{p,i,d,imax,outmax,I_SeparThresh}
+		{1.1, 0, 0, 5, 30, 400},               //Pid_posx
+		{1.1, 0, 0, 5, 30, 400},             //Pid_posy
+		{0.03, 0, 0, 0, 1, 0},               //Pid_posz
 
+		{0.12, 0, 0, 2, 6, 40},          //Pid_velx
+		{0.12, 0, 0, 2, 6, 40}          //Pid_vely
+	};
+
+
+};
+
+struct S_AdrcPara
+{
+
+	//r       h       w             b0          beta_1          beta_2        alpha1      alpha2      h0          zeta
+    float r;
+	float h;
+	float w;	
+	float b0;
+	float beta_1;
+	float beta_2;
+	float alpha1;
+	float alpha2;
+	float h0;
+	float zeta;
+	float Ki;
+	float iMax;
+};
+class ADRC_Parameter_ClassDef
+{
+public:
+	S_AdrcPara kg_16_lastyear[5] =
+	{
+		//{r,h,w,b0,beta_1,beta_2,alpha1,alpha2,h0,zeta，Ki,imax}
+		{200, 0.02, 39, 0.025, 0.78, 0.18, 0.5, 0.3, 0.045, 0.01, 0, 0}, //x
+		{200, 0.02, 20, 1.6, 1.2, 0.3, 0.5, 0.3, 0.045, 0.025, 0, 0},    //y
+		{100, 0.02, 40, 150, 0.03, 0, 0.5, 0.25, 0.045, 0.06, 0, 0},     //z
+		{200, 0.015, 30, 150, 0.36, 0, 0.5, 0.25, 0.045, 0.01,0.00235, 1.5},//vx
+		{200, 0.015, 25, 100, 0.38, 0, 0.5, 0.25, 0.045, 0.01,0.0027, 2}    //vy
+	};
+
+	S_AdrcPara kg_16_417[5] =
+	{
+		//{r,h,w,b0,beta_1,beta_2,alpha1,alpha2,h0,zeta，Ki,imax}
+		{200, 0.02, 39, 0.025, 0.78, 0.12, 0.5, 0.3, 0.045, 0.01, 0, 0}, //x
+		{200, 0.02, 20, 1.6, 1.2, 0.2, 0.5, 0.3, 0.045, 0.025, 0, 0},    //y
+		{100, 0.02, 40, 150, 0.03, 0, 0.5, 0.25, 0.045, 0.06, 0, 0},     //z
+		{200, 0.015, 30, 150, 0.36, 0, 0.5, 0.25, 0.045, 0.01,0.00235, 1.5},//vx
+		{200, 0.015, 25, 100, 0.38, 0, 0.5, 0.25, 0.045, 0.01,0.0027, 2}    //vy
+	};
 };
 
 

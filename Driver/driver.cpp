@@ -114,28 +114,28 @@ void Loop_Task(void)
     #elif USE_VOFAMONITOR  
 
    /*------------------------------------------PID_X----------------------------------------------------------------*/                                            
-    vofa.sendData<float>(
-        (float)Pid_position_x.Current,
-                Pid_position_x.P_Term,
-                //Pid_position_x.I_Term,
-                (float)Pid_position_x.Out, 
-                (float)Pid_speed_x.Current,
-                Pid_speed_x.P_Term,
-                Pid_speed_x.I_Term,
-                (float)Flow.TAR_ANGLE_PITCH, //Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out * xy_divisor，真正给到姿态环的输出
-   /*------------------------------------------PID_Y----------------------------------------------------------------*/  
-    // vofa.sendData(
-        (float)Pid_position_y.Current,
-        (float)Pid_position_y.Out, 
-        (float)Pid_speed_y.Current,
-        (float)Flow.TAR_ANGLE_ROLL ,//Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出,
-        adrc_position_z->z2,
-   /*------------------------------------------PID_Z----------------------------------------------------------------*/ 
-        Flow.ALT,
-        Flow.TAR_ALT
+//     vofa.sendData<float>(
+//         (float)Pid_position_x.Current,
+//                 Pid_position_x.P_Term,
+//                 //Pid_position_x.I_Term,
+//                 (float)Pid_position_x.Out, 
+//                 (float)Pid_speed_x.Current,
+//                 Pid_speed_x.P_Term,
+//                 Pid_speed_x.I_Term,
+//                 (float)Flow.TAR_ANGLE_PITCH, //Flow.TAR_ANGLE_PITCH=Pid_speed_x.Out * xy_divisor，真正给到姿态环的输出
+//    /*------------------------------------------PID_Y----------------------------------------------------------------*/  
+//     // vofa.sendData(
+//         (float)Pid_position_y.Current,
+//         (float)Pid_position_y.Out, 
+//         (float)Pid_speed_y.Current,
+//         (float)Flow.TAR_ANGLE_ROLL ,//Flow.TAR_ANGLE_ROLL=Pid_speed_y.Out * xy_divisor，真正给到姿态环的输出,
+//         adrc_position_z->z2,
+//    /*------------------------------------------PID_Z----------------------------------------------------------------*/ 
+//         Flow.ALT,
+//         Flow.TAR_ALT
 
 
-    // vofa.sendData<float>(
+     vofa.sendData<float>(
         //  (float)Pid_position_z.Current,
         //  (float)Pid_position_z.Target,
         //  (float)Flow.TAR_SPEED_Z,   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出
@@ -153,17 +153,19 @@ void Loop_Task(void)
         // velocity_ground.data.x //地面速度，飞机反馈
         // velocity_ground.data.y//地面速度，飞机反馈
     
-        // Flow.DISTANCE_X,
-        // adrc_position_x->u,
-        // Flow.DX_FIX,
-        // adrc_velocity_x->u,
-        // Flow.DISTANCE_Y,
-        // adrc_position_y->u,
-        // Flow.DY_FIX,
-        // adrc_velocity_y->u,
-        // Flow.ALT,
-        // Flow.TAR_ALT,
-        // Flow.TAR_SPEED_Z
+        Flow.DISTANCE_X,
+        adrc_position_x->u,
+        Flow.DX_FIX,
+        adrc_velocity_x->KiTerm,
+        adrc_velocity_x->u,
+        Flow.DISTANCE_Y,
+        adrc_position_y->u,
+        Flow.DY_FIX,
+        adrc_velocity_y->KiTerm,
+        adrc_velocity_y->u,
+        Flow.ALT,
+        Flow.TAR_ALT,
+        Flow.TAR_SPEED_Z
 
 
         

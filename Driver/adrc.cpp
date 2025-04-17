@@ -26,7 +26,8 @@ float ADRC_Unit[5][10]=
  {200  ,  0.015 ,   30,         150,        0.36,                 0,            0.5,        0.25,      0.045,      0.01},
  {200  ,  0.015 ,   25,         100,        0.38,                  0,            0.5 ,       0.25,      0.045,      0.01}
 };
-
+//adrc_position_x.beta_2:0.18->0.12
+//adrc_position_y.beta_2:0.3->0.2
 
 float Fhan_Data::Constrain_Float(float amt, float low, float high){
   return ((amt)<(low)?(low):((amt)>(high)?(high):(amt)));
