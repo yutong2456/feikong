@@ -345,7 +345,7 @@ void calculate_position(void)
 		{
 			Flow.DISTANCE_X=0;
 			adrc_position_x->Reset();
-			adrc_velocity_x->Reset();
+			//adrc_velocity_x->Reset();
 		}
 
 		if(rc_data.roll==0 && ROLL_ ==false) // ROLL_ ==false说明没动过ROLL，或者已经回中刹车完成，定点
@@ -358,7 +358,7 @@ void calculate_position(void)
 		{
 			Flow.DISTANCE_Y=0;
 			adrc_position_y->Reset();
-			adrc_velocity_y->Reset();
+			//adrc_velocity_y->Reset();
 		}
 	
 		if ( rc_data.throttle == 0 &&Flow.DETERMINED == 1)
@@ -378,8 +378,12 @@ void calculate_position(void)
 	if ((PITCH_ == true) && (rc_data.pitch == 0))//遥杆回中刹车
 	{
 		static uint64_t tick = pid_gettick();
-		
+
+		adrc_velocity_x->ADRC_Control(0, Flow.DX_FIX,0, control_dt, pitch);
+		adrc_velocity_x->u=std_lib::constrain<float>(adrc_velocity_x->u,-adrc_velocity_x->u_max/2.0f,adrc_velocity_x->u_max/2.0f);
+
 		Flow.TAR_ANGLE_PITCH=adrc_velocity_x->u*xy_divisor*x_divisor;
+
 		if(Flow.DX  < 5 && Flow.DX > -5)
 		{
 			if (pid_gettick() - tick > CONTROL_TIMEOUT/4)
@@ -390,6 +394,8 @@ void calculate_position(void)
 				adrc_velocity_x->e0=0;
 				adrc_position_x->KiTerm=0;
 				adrc_velocity_x->KiTerm=0;
+				adrc_velocity_x->Reset();
+
 				PITCH_ = false;
 				tick = pid_gettick();
 			}
@@ -407,6 +413,10 @@ void calculate_position(void)
 	{
 		static uint64_t tick = pid_gettick();				
 		tik=0;
+
+		adrc_velocity_y->ADRC_Control(0, Flow.DY_FIX,0, control_dt, roll);
+		adrc_velocity_y->u=std_lib::constrain<float>(adrc_velocity_y->u,-adrc_velocity_y->u_max/2.0f,adrc_velocity_y->u_max/2.0f);
+
 		Flow.TAR_ANGLE_ROLL = adrc_velocity_y->u*xy_divisor*y_divisor;
 		if(Flow.DY < 7 && Flow.DY > -7)
 		{
@@ -418,6 +428,8 @@ void calculate_position(void)
 				adrc_velocity_y->KiTerm=0;
 				Flow.TAR_POSITION_Y = 0;
 				Flow.DISTANCE_Y=0;
+				adrc_velocity_y->Reset();
+
 				ROLL_ = false;
 				tick = pid_gettick();
 			}
