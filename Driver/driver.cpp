@@ -57,8 +57,8 @@ void Underlying_initialization()
 
     // adrc_velocity_y->Ki = 0.0022;
     // adrc_velocity_y->Ki = 0.0028;
-    adrc_velocity_y->Ki   = 0.0027;
-    adrc_velocity_y->imax = 2;
+    adrc_velocity_y->Ki   = 0.002;
+    adrc_velocity_y->imax = 1.5;
 
     // adrc_velocity_x->Ki = 0.00225;
     adrc_velocity_x->Ki   = 0.00235;

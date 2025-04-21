@@ -298,19 +298,19 @@ void calculate_position(void)
 	if(rc_data.roll)
 	{	ROLL_ =true;	}
 	
-	if((Flow.ALT_RATE_OF_CHANGE >=10)&&height_change_flag==false&& Flow.DETERMINED == true)
+	if((Flow.ALT_RATE_OF_CHANGE >=30)&&height_change_flag==false&& Flow.DETERMINED == true)
 	{
 		height_change_flag=true;
 		z_divisor=0.01;
 	}
 
-	if ((Flow.ALT_RATE_OF_CHANGE >= 10) && (rc_data.pitch==0||rc_data.roll == 0) && Flow.DETERMINED == true)
+	if ((Flow.ALT_RATE_OF_CHANGE >= 30) && (rc_data.pitch==0||rc_data.roll == 0) && Flow.DETERMINED == true)
 	{
 			xy_divisor = 0;
 			CarPass = true;
 	}	 
 
-   if (height_change_flag == true && (Flow.ALT_RATE_OF_CHANGE < 10))
+   if (height_change_flag == true && (Flow.ALT_RATE_OF_CHANGE < 30))
 	{
 	  if (pid_gettick() - tick > CONTROL_TIMEOUT)
 				{
