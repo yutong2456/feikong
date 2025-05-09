@@ -63,7 +63,7 @@ void Sub_50HZ_Information_Task(void)
 		status_flight      =  v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>();		  //飞行状态，起飞还是降落
 		control_device     =  v->subscribe->getValue<Telemetry::TOPIC_CONTROL_DEVICE>();      //控制模式，未用到
 		battery_info	   =  v->subscribe->getValue<Telemetry::TOPIC_BATTERY_INFO>();        //电池信息
-        velocity_ground    =  v->subscribe->getValue<Telemetry::TOPIC_VELOCITY>();          //地面速度
+    	velocity_ground    =  v->subscribe->getValue<Telemetry::TOPIC_VELOCITY>();          //地面速度
 
 		quaternion         =  v->subscribe->getValue<Telemetry::TOPIC_QUATERNION>();	      //飞行器四元数
 		accel_body         =  v->subscribe->getValue<Telemetry::TOPIC_ACCELERATION_BODY>();
