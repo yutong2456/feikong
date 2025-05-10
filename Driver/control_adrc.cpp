@@ -380,11 +380,11 @@ void calculate_position(void)
 		static uint64_t tick = pid_gettick();
 
 		adrc_velocity_x->ADRC_Control(0, Flow.DX_FIX,0, control_dt, pitch);
-		adrc_velocity_x->u=std_lib::constrain<float>(adrc_velocity_x->u,-adrc_velocity_x->u_max/2.0f,adrc_velocity_x->u_max/2.0f);
+		adrc_velocity_x->u=std_lib::constrain<float>(adrc_velocity_x->u,-adrc_velocity_x->u_max/3.0f,adrc_velocity_x->u_max/3.0f);
 
 		Flow.TAR_ANGLE_PITCH=adrc_velocity_x->u*xy_divisor*x_divisor;
 
-		if(Flow.DX  < 5 && Flow.DX > -5)
+		if(Flow.DX  < 20 && Flow.DX > -20)
 		{
 			if (pid_gettick() - tick > CONTROL_TIMEOUT/4)
 			{
@@ -415,10 +415,10 @@ void calculate_position(void)
 		tik=0;
 
 		adrc_velocity_y->ADRC_Control(0, Flow.DY_FIX,0, control_dt, roll);
-		adrc_velocity_y->u=std_lib::constrain<float>(adrc_velocity_y->u,-adrc_velocity_y->u_max/2.0f,adrc_velocity_y->u_max/2.0f);
+		adrc_velocity_y->u=std_lib::constrain<float>(adrc_velocity_y->u,-adrc_velocity_y->u_max/3.0f,adrc_velocity_y->u_max/3.0f);
 
 		Flow.TAR_ANGLE_ROLL = adrc_velocity_y->u*xy_divisor*y_divisor;
-		if(Flow.DY < 7 && Flow.DY > -7)
+		if(Flow.DY < 20 && Flow.DY > -20)
 		{
 			if (pid_gettick() - tick > CONTROL_TIMEOUT/10)
 			{
