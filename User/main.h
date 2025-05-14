@@ -98,6 +98,7 @@ extern Telemetry::TypeMap<Telemetry::TOPIC_ALTITUDE_FUSIONED>::type altitude_fus
 extern Telemetry::TypeMap<Telemetry::TOPIC_ALTITUDE_BAROMETER>::type altitude_barometer;
 extern Telemetry::TypeMap<Telemetry::TOPIC_CONTROL_DEVICE>::type control_device; 
 extern Telemetry::TypeMap<Telemetry::TOPIC_BATTERY_INFO>::type       	battery_info;
+extern Telemetry::TypeMap<Telemetry::TOPIC_RC_WITH_FLAG_DATA>::type    rc_connect_state;  //遥控归一化通道数据和连接状态
 
 extern float a3height;
 

@@ -173,32 +173,30 @@ void control_task()
 									 &yangle); 
 		
     //控制无人机位置 可以看下控制位置以及高度的API，可以根据自己的需求去修改API，不动方向摇杆的时候，水平位置使用光流数据进行闭环控制，不动油门的时候，用激光或者超声波进行垂直方向的速度控制	
-// 		if ((rc_data.pitch != 0 || rc_data.roll != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
-// 		{
-// 		    //俯仰或横滚不为0的飞行状态
-// 			flag = false;
-//             if (rc_data.throttle != 0)			
-//                 v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);	
-//        		else 
-//  			    v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);	    					 				 
-// 		}
-// 		else if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
-// 		{
-// 		     //俯仰和横滚为0的飞行状态	
-// 		     //注意光流最终输出的角度要限制好幅度	包括api其他的角度控制。
-// 			flag = true;
-// 			if (rc_data.throttle != 0)
-// 			{
-// 			   v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , -Flow.TAR_ANGLE_PITCH + xangle, rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);	
-// //			   v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , 0, rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);					
-// 			}
-//             else	
-// 			{
-// 				v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , -Flow.TAR_ANGLE_PITCH + xangle, rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor); 			
-// //			    v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , 0, rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);				
-// 			}
+		// if ((rc_data.pitch != 0 || rc_data.roll != 0) && v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
+		// {
+		//     //俯仰或横滚不为0的飞行状态
+		// 	flag = false;
+        //     if (rc_data.throttle != 0)			
+        //         v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle , rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);	
+       	// 	else 
+ 		// 	    v->control->attitudeAndVertPosCtrl( rc_data.roll/REMOTE_TO_ANGLE + yangle , -rc_data.pitch/REMOTE_TO_ANGLE + xangle,  rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor);	    					 				 
+		// }
+		// else if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
+		// {
+		//      //俯仰和横滚为0的飞行状态	
+		//      //注意光流最终输出的角度要限制好幅度	包括api其他的角度控制。
+		// 	flag = true;
+		// 	if (rc_data.throttle != 0)
+		// 	{
+		// 	   v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , -Flow.TAR_ANGLE_PITCH + xangle, rc_data.yaw/REMOTE_TO_VEL , rc_data.throttle/REMOTE_TO_VERTICAL);	
+		// 	}
+        //     else	
+		// 	{
+		// 		v->control->attitudeAndVertPosCtrl( -Flow.TAR_ANGLE_ROLL + yangle , -Flow.TAR_ANGLE_PITCH + xangle, rc_data.yaw/REMOTE_TO_VEL , Flow.TAR_SPEED_Z*z_divisor); 			
+		// 	}
  			       		 
-// 		}
+		// }
 
 		if(v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==  VehicleStatus::FlightStatus::IN_AIR)
 		{
@@ -321,7 +319,7 @@ void calculate_position(void)
 					Flow.TAR_ALT = Flow.ALT;
 				}
 	}
-	else
+	else 
 	{  
 	    tick = pid_gettick();
 	}
@@ -345,7 +343,6 @@ void calculate_position(void)
 		{
 			Flow.DISTANCE_X=0;
 			adrc_position_x->Reset();
-			//adrc_velocity_x->Reset();
 		}
 
 		if(rc_data.roll==0 && ROLL_ ==false) // ROLL_ ==false说明没动过ROLL，或者已经回中刹车完成，定点
@@ -358,7 +355,6 @@ void calculate_position(void)
 		{
 			Flow.DISTANCE_Y=0;
 			adrc_position_y->Reset();
-			//adrc_velocity_y->Reset();
 		}
 	
 		if ( rc_data.throttle == 0 &&Flow.DETERMINED == 1)
@@ -380,7 +376,7 @@ void calculate_position(void)
 		static uint64_t tick = pid_gettick();
 
 		adrc_velocity_x->ADRC_Control(0, Flow.DX_FIX,0, control_dt, pitch);
-		adrc_velocity_x->u=std_lib::constrain<float>(adrc_velocity_x->u,-adrc_velocity_x->u_max/3.0f,adrc_velocity_x->u_max/3.0f);
+		adrc_velocity_x->u=std_lib::constrain<float>(adrc_velocity_x->u,-1.2,1.2);
 
 		Flow.TAR_ANGLE_PITCH=adrc_velocity_x->u*xy_divisor*x_divisor;
 
@@ -403,7 +399,7 @@ void calculate_position(void)
 		else
 			tick = pid_gettick(); 
 	}
-	else if(rc_data.pitch!=0)//遥控控制
+	else if(rc_data.pitch!=0)
 	{
 		Flow.TAR_ANGLE_PITCH = rc_data.pitch/REMOTE_TO_ANGLE; //遥控量
 	}
@@ -415,7 +411,7 @@ void calculate_position(void)
 		tik=0;
 
 		adrc_velocity_y->ADRC_Control(0, Flow.DY_FIX,0, control_dt, roll);
-		adrc_velocity_y->u=std_lib::constrain<float>(adrc_velocity_y->u,-adrc_velocity_y->u_max/3.0f,adrc_velocity_y->u_max/3.0f);
+		adrc_velocity_y->u=std_lib::constrain<float>(adrc_velocity_y->u,-1.2,1.2);
 
 		Flow.TAR_ANGLE_ROLL = adrc_velocity_y->u*xy_divisor*y_divisor;
 		if(Flow.DY < 20 && Flow.DY > -20)
@@ -437,64 +433,42 @@ void calculate_position(void)
 		else
 			tick = pid_gettick();					
 	}  
-	else if(rc_data.roll!=0)//遥控控制
+	else if(rc_data.roll!=0)
 	{
 		Flow.TAR_ANGLE_ROLL = - rc_data.roll/REMOTE_TO_ANGLE; //遥控量
 	}
 }
 
-
-//通过灯是否闪烁判断此时飞控处于onboard sdk模式还是遥控模式
-//通过灯是否闪烁判断此时飞控处于onboard sdk模式还是遥控模式
+//遥控保护
 void check_control_mode()
 {
-    if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)
-    {
-        led_off;
-    }
-    else
-    {
-        //判断飞机的状态，一定要注意不在sdk模式要释放控制权，防止自己写的东西出问题，与N3飞控通讯失败，没释放控制权会导致飞机按照你最后发的指令一直执行，导致后面其他不可描述的事情发生 
-        v->releaseCtrlAuthority(); 
-        led_on; 
-    }
+	/*----------------------------------------遥控保护-------------------------------------------------------*/
+	//遥控器断连释放控制权 ，遥控断连一定要释放控制权，让飞控接管，悬停救机
+	if(rc_connect_state.flag.groundConnected==0||rc_connect_state.flag.logicConnected==0)
+	{
+		v->releaseCtrlAuthority();
+		sdk_mode = false;
+	}
+	else
+	{
+		//一定要注意不在sdk模式要释放控制权，防止自己写的东西出问题，与N3飞控通讯失败，没释放控制权会导致飞机按照你最后发的指令一直执行，导致后面其他不可描述的事情发生 
+		if (control_device.deviceStatus == 2 && control_device.flightStatus == 1) 
+		{
+			sdk_mode = true;
+		}
+		else
+		{ 
+			v->releaseCtrlAuthority(); 
+			sdk_mode = false;
+		}
+	}
+    
+
+	
 }
 
 void buzzer_task()
 {
-	//buzzer.SetMultiBeepMode(debug_a,debug_b,c,d);
-    // if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)//SDK模式
-    // {   
-    //     //遥控控制
-    //     if(rc_data.pitch!=0 || rc_data.roll!=0)
-    //     {
-    //       buzzer.SetMultiBeepMode(3,200,10,1000);//哔哔哔，哔哔哔,哔哔哔......
-    //     }
-    //     else//定点/刹车
-    //     {
-		  
-    //         if(x_brake_flag==1||y_brake_flag==1)//刹车
-    //         {
-    //             buzzer.SetMultiBeepMode(2,200,10,1000);//哔哔，哔哔，哔哔
-    //         }
-    //         //else
-    //         {
-    //             buzzer.SetMultiBeepMode(1,200,10,1000);//哔,哔，哔,......
-    //         }
-
-    //     }
-
-    // }
-    // else//遥控模式
-    // {   
-    //     //v->releaseCtrlAuthority(); 
-
-    //    // buzzer.SetMultiBeepMode(4,200,10,1000);//哔哔哔哔，哔哔哔哔
-	//    	buzzer.SetMultiBeepMode(20,100,50,0);
-
-    // }
-	//  buzzer.update(); 
-
 }
 
 
@@ -525,9 +499,6 @@ void blink(void)//指示灯闪烁任务
 		{
 			led_on;
 		} 
-
-		
-
-
 }
+
 #endif

@@ -19,20 +19,6 @@ static void IWDG_Init();
 float g_vx;
 float g_vy;
 uint16_t sysReset_cout;
-
-// float debug_signal_vave_orign,f1,max1;
-// float debug_signal_vave_noise,f2,max2;
-// float debug_signal_vave;
-
-// BSF_SecondOrder_Classdef  debug_bpf_20hz(13, 200, 0.2,1);  float result_debug_bpf_20hz;
-// SecondOrderButterworthLPF debug_lpf_5hz(3, 200);  float result_debug_lpf_5hz;
-// SecondOrderButterworthLPF debug_lpf_10hz(10, 200);float result_debug_lpf_10hz;
-// SecondOrderButterworthLPF debug_lpf_15hz(15, 200);float result_debug_lpf_15hz;
-// SecondOrderButterworthLPF debug_lpf_20hz(20, 200);float result_debug_lpf_20hz;
-// SecondOrderButterworthLPF debug_lpf_25hz(25, 200);float result_debug_lpf_25hz;
-// SecondOrderButterworthLPF debug_lpf_30hz(30, 200);float result_debug_lpf_30hz;
-
-
 void Underlying_initialization() 
 {
     Nvic_Init();
@@ -76,6 +62,7 @@ void Loop_Task(void)
     static uint64_t tick[8] = { 0 };
     if (v->protocolLayer->getDriver()->getTimeStamp() - tick[0] >= 5) // 200HZ 控制指令频率需要高点，不然出现飞机迟钝现象
     {
+        check_control_mode();
         control_task();
         //IWDG_ReloadCounter();
         blink();
@@ -92,15 +79,13 @@ void Loop_Task(void)
     if (v->protocolLayer->getDriver()->getTimeStamp() - tick[2] >= 20) // 50HZ信息读取
     {
         Sub_50HZ_Information_Task();
-
+ 
         tick[2] = v->protocolLayer->getDriver()->getTimeStamp();
     }
 
     if (v->protocolLayer->getDriver()->getTimeStamp() - tick[3] >= 250) // 4HZ模式查询，添加led/蜂鸣器用于判断是否进入了SDK模式
     {
-        check_control_mode();
-        
-        //buzzer_task();
+        //check_control_mode();
         tick[3] = v->protocolLayer->getDriver()->getTimeStamp();
     }
     if (v->protocolLayer->getDriver()->getTimeStamp() - tick[4] >= 5) // 200HZ发送上位机
@@ -135,7 +120,7 @@ void Loop_Task(void)
 //         Flow.TAR_ALT
 
 
-     vofa.sendData<float>(
+    //  vofa.sendData<float>(
         //  (float)Pid_position_z.Current,
         //  (float)Pid_position_z.Target,
         //  (float)Flow.TAR_SPEED_Z,   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出
@@ -153,19 +138,24 @@ void Loop_Task(void)
         // velocity_ground.data.x //地面速度，飞机反馈
         // velocity_ground.data.y//地面速度，飞机反馈
     
-        Flow.DISTANCE_X,
-        adrc_position_x->u,
-        Flow.DX_FIX,
-        adrc_velocity_x->KiTerm,
-        adrc_velocity_x->u,
-        Flow.DISTANCE_Y,
-        adrc_position_y->u,
-        Flow.DY_FIX,
-        adrc_velocity_y->KiTerm,
-        adrc_velocity_y->u,
-        Flow.ALT,
-        Flow.TAR_ALT,
-        Flow.TAR_SPEED_Z
+        // Flow.DISTANCE_X,
+        // adrc_position_x->u,
+        // Flow.DX_FIX,
+        // adrc_velocity_x->KiTerm,
+        // adrc_velocity_x->u,
+        // Flow.DISTANCE_Y,
+        // adrc_position_y->u,
+        // Flow.DY_FIX,
+        // adrc_velocity_y->KiTerm,
+        // adrc_velocity_y->u,
+        // Flow.ALT,
+        // Flow.TAR_ALT,
+        // Flow.TAR_SPEED_Z
+        // rc_data.pitch,
+        // rc_data.roll,
+        // Flow.TAR_ANGLE_PITCH,
+        // Flow.TAR_ANGLE_ROLL
+        
 //        Flow.DX_2,
 //        Flow.DY_2
 
@@ -210,11 +200,8 @@ void Loop_Task(void)
     //                     result_debug_lpf_25hz,
     //                     result_debug_lpf_30hz,
     //                     result_debug_bpf_20hz
-
-
-        
-    );
-
+ 
+    //);
 
     #endif
 
@@ -242,7 +229,7 @@ static void Nvic_Init()
     NVIC_InitTypeDef NVIC_InitStructure_USART1;
     NVIC_InitStructure_USART1.NVIC_IRQChannel                   = USART1_IRQn;
     NVIC_InitStructure_USART1.NVIC_IRQChannelCmd                = ENABLE;
-    NVIC_InitStructure_USART1.NVIC_IRQChannelPreemptionPriority = 0;
+    NVIC_InitStructure_USART1.NVIC_IRQChannelPreemptionPriority = 1;
     NVIC_InitStructure_USART1.NVIC_IRQChannelSubPriority        = 0;
     NVIC_Init(&NVIC_InitStructure_USART1);
 
@@ -254,14 +241,14 @@ static void Nvic_Init()
     NVIC_Init(&NVIC_InitStructure_USART3);
 
     NVIC_InitTypeDef NVIC_InitStructure_UART4;
-    NVIC_InitStructure_UART4.NVIC_IRQChannelPreemptionPriority = 2;
+    NVIC_InitStructure_UART4.NVIC_IRQChannelPreemptionPriority = 0;
     NVIC_InitStructure_UART4.NVIC_IRQChannelSubPriority        = 0;
     NVIC_InitStructure_UART4.NVIC_IRQChannel                   = UART4_IRQn;
     NVIC_InitStructure_UART4.NVIC_IRQChannelCmd                = ENABLE;
     NVIC_Init(&NVIC_InitStructure_UART4);
 
     NVIC_InitTypeDef NVIC_InitStructure_USART6;
-    NVIC_InitStructure_USART6.NVIC_IRQChannelPreemptionPriority = 1;
+    NVIC_InitStructure_USART6.NVIC_IRQChannelPreemptionPriority = 4;
     NVIC_InitStructure_USART6.NVIC_IRQChannelSubPriority        = 0;
     NVIC_InitStructure_USART6.NVIC_IRQChannel                   = USART6_IRQn;
     NVIC_InitStructure_USART6.NVIC_IRQChannelCmd                = ENABLE;

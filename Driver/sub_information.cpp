@@ -21,6 +21,7 @@ Telemetry::TypeMap<Telemetry::TOPIC_ALTITUDE_BAROMETER>::type 	altitude_baromete
 Telemetry::TypeMap<Telemetry::TOPIC_BATTERY_INFO>::type       	battery_info;
 Telemetry::TypeMap<Telemetry::TOPIC_ACCELERATION_GROUND>::type  accel_ground={0};
 Telemetry::TypeMap<Telemetry::TOPIC_VELOCITY>::type  			velocity_ground;
+Telemetry::TypeMap<Telemetry::TOPIC_RC_WITH_FLAG_DATA>::type    rc_connect_state;  //遥控归一化通道数据和连接状态
 float a3height;                                                                          //对飞控的高度数据进行处理后的数据，直接融合激光
 uint8_t ready_flag;  
 uint8_t remind_bullet_flag;
@@ -63,11 +64,13 @@ void Sub_50HZ_Information_Task(void)
 		status_flight      =  v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>();		  //飞行状态，起飞还是降落
 		control_device     =  v->subscribe->getValue<Telemetry::TOPIC_CONTROL_DEVICE>();      //控制模式，未用到
 		battery_info	   =  v->subscribe->getValue<Telemetry::TOPIC_BATTERY_INFO>();        //电池信息
-    	velocity_ground    =  v->subscribe->getValue<Telemetry::TOPIC_VELOCITY>();          //地面速度
+    	velocity_ground    =  v->subscribe->getValue<Telemetry::TOPIC_VELOCITY>();            //地面速度
 
 		quaternion         =  v->subscribe->getValue<Telemetry::TOPIC_QUATERNION>();	      //飞行器四元数
 		accel_body         =  v->subscribe->getValue<Telemetry::TOPIC_ACCELERATION_BODY>();
-
+        
+        rc_connect_state   =  v->subscribe->getValue<Telemetry::TOPIC_RC_WITH_FLAG_DATA>(); //遥控器连接状态和通道归一化数据
+		
 		accel_body.x=(fabs(accel_body.x)<0.15)?0:100*accel_body.x;  //死区控制 统一单位 cm/s^2
 		accel_body.y=(fabs(accel_body.y)<0.15)?0:100*accel_body.y;
 		
@@ -225,8 +228,8 @@ static bool Sub_50HZ_Information_Init()
 				Telemetry::TOPIC_QUATERNION,
 				Telemetry::TOPIC_ACCELERATION_BODY,
 				Telemetry::TOPIC_BATTERY_INFO,
-				Telemetry::TOPIC_VELOCITY
-
+				Telemetry::TOPIC_VELOCITY,
+				Telemetry::TOPIC_RC_WITH_FLAG_DATA //遥控器连接判断
 			};				
 			int numTopic = sizeof(topicList50Hz) / sizeof(topicList50Hz[0]);
 			bool enableTimestamp = false;

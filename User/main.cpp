@@ -64,7 +64,7 @@ int main()
 	SystickConfig();
 
 	/* 等待N3飞控启动成功，需要延时 */
-	//delay_nms(20000);	
+	//delay_nms(20000);	 
 
     /* 底层初始化 */
 	Underlying_initialization();

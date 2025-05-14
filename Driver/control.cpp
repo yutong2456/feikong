@@ -110,7 +110,7 @@ void pid_config()
     /* 加载PID参数 */
 
     /* 带云台无弹丸13kg */
-    // PIDParam_Load(&Pid_position_x,PID_Param.kg_13[Index_X]);
+    // PIDParam_Load(&Pid_position_x,PID_Param.kg_13[Index_X]);0
     // PIDParam_Load(&Pid_position_y,PID_Param.kg_13[Index_Y]);
     // PIDParam_Load(&Pid_position_z,PID_Param.kg_13[Index_Z]);
     // PIDParam_Load(&Pid_speed_x,PID_Param.kg_13[Index_Vx]);
