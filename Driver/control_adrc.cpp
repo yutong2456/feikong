@@ -86,7 +86,7 @@ void DecomposeAngle(double alpha, double delta, double* xangle, double* yangle)
 	*yangle = -2*asin(sin(delta*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
 	*xangle = 2*asin(sin((90.0 - delta)*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
 }
- 
+ int da;
 //onboard sdk 发送控制飞机位置指令
 void control_task()
 {    
@@ -96,24 +96,37 @@ void control_task()
 	  double xangle;
 	  double yangle;
 	
-	
+		/*----------------------------------------遥控保护-------------------------------------------------------*/
+	//遥控器断连释放控制权 ，遥控断连一定要释放控制权，让飞控接管，悬停救机
+	if(rc_connect_state.flag.groundConnected==0||rc_connect_state.flag.logicConnected==0)
+	{
+		v->releaseCtrlAuthority();
+	}
+
     //用遥控摇杆开启或者关闭onboard sdk模式	  注意要夺回控制权或者放弃控制权  方便飞机出问题可以用遥控器退出开发者模式  将光流距离清除
 	    if (rc_data.gear <= SDK_MODE && sdk_mode == false)
 		{
 			sdk_mode = true;
 			v->obtainCtrlAuthority();
 			Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
-			Flow.DIS_x_last=Flow.DIS_X;
-			Flow.DIS_y_last=Flow.DIS_Y;
+
 			xy_divisor = 1;
 			CarPass = false;
-			adrc_velocity_x->e0 = 0;
-			adrc_velocity_y->e0 = 0;
+            da++;
+			// adrc_velocity_x->e0 = 0;
+			// adrc_velocity_y->e0 = 0;
 			
-			adrc_position_x->KiTerm=0;
-			adrc_velocity_x->KiTerm=0;
-			adrc_position_y->KiTerm=0;
-			adrc_velocity_y->KiTerm=0;
+			// adrc_position_x->KiTerm=0;
+			// adrc_velocity_x->KiTerm=0;
+			// adrc_position_y->KiTerm=0;
+			// adrc_velocity_y->KiTerm=0;
+            
+			//未夺取控制权前的飞行光流定位还在跑，只是没赋值给姿态环，所以需要切回代码时把所有输出和累计误差过程误差清零防止姿态突变
+			adrc_position_x->Reset();
+			adrc_position_y->Reset();
+            adrc_velocity_x->Reset();
+			adrc_velocity_y->Reset();
+
 
 		}
 	    else if (rc_data.gear > REMOTE_MODE && sdk_mode == true)
@@ -439,29 +452,18 @@ void calculate_position(void)
 	}
 }
 
-//遥控保护
+//这段代码注意一定不要放在control_task前面
 void check_control_mode()
 {
-	/*----------------------------------------遥控保护-------------------------------------------------------*/
-	//遥控器断连释放控制权 ，遥控断连一定要释放控制权，让飞控接管，悬停救机
-	if(rc_connect_state.flag.groundConnected==0||rc_connect_state.flag.logicConnected==0)
-	{
-		v->releaseCtrlAuthority();
-		sdk_mode = false;
-	}
-	else
-	{
-		//一定要注意不在sdk模式要释放控制权，防止自己写的东西出问题，与N3飞控通讯失败，没释放控制权会导致飞机按照你最后发的指令一直执行，导致后面其他不可描述的事情发生 
-		if (control_device.deviceStatus == 2 && control_device.flightStatus == 1) 
-		{
-			sdk_mode = true;
-		}
-		else
-		{ 
-			v->releaseCtrlAuthority(); 
-			sdk_mode = false;
-		}
-	}
+    if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)
+    {
+    }
+    else
+    {
+        //判断飞机的状态，一定要注意不在sdk模式要释放控制权，防止自己写的东西出问题，与N3飞控通讯失败，没释放控制权会导致飞机按照你最后发的指令一直执行，导致后面其他不可描述的事情发生 
+        v->releaseCtrlAuthority(); 
+        led_on; 
+    }
     
 
 	

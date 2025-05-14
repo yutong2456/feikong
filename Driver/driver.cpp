@@ -62,7 +62,6 @@ void Loop_Task(void)
     static uint64_t tick[8] = { 0 };
     if (v->protocolLayer->getDriver()->getTimeStamp() - tick[0] >= 5) // 200HZ 控制指令频率需要高点，不然出现飞机迟钝现象
     {
-        check_control_mode();
         control_task();
         //IWDG_ReloadCounter();
         blink();
@@ -85,7 +84,7 @@ void Loop_Task(void)
 
     if (v->protocolLayer->getDriver()->getTimeStamp() - tick[3] >= 250) // 4HZ模式查询，添加led/蜂鸣器用于判断是否进入了SDK模式
     {
-        //check_control_mode();
+        check_control_mode();
         tick[3] = v->protocolLayer->getDriver()->getTimeStamp();
     }
     if (v->protocolLayer->getDriver()->getTimeStamp() - tick[4] >= 5) // 200HZ发送上位机
