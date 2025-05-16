@@ -52,7 +52,7 @@ void Underlying_initialization()
     #if USE_OPENLOG
     OpenLogInit();
     #endif
-    VofaMonitorInit(); 
+    //VofaMonitorInit(); 
     //	IWDG_Init();
 
 }
@@ -119,23 +119,22 @@ void Loop_Task(void)
 //         Flow.TAR_ALT
 
 
-    //  vofa.sendData<float>(
-        //  (float)Pid_position_z.Current,
-        //  (float)Pid_position_z.Target,
+    // vofa.sendData<float>(
+//         (float)Pid_position_z.Current,
+//         (float)Pid_position_z.Target,
         //  (float)Flow.TAR_SPEED_Z,   //Flow.TAR_SPEED_Z=Pid_speed_z.Out * z_divisor，真正给到姿态环的输出
         //  (float) rc_data.pitch,
         //  (float) rc_data.roll,
         //  (float) rc_data.throttle, 
-        //Flow.Vz,
-        // Pid_position_z.Target,
+        // Flow.Vz,
+        // //Pid_position_z.Target,
         // Flow.ALT,
-        // Flow.TAR_SPEED_Z
-        // velocity_ground.data.z //垂直速度，飞机反馈
+        // Flow.TAR_SPEED_Z,
+        // velocity_ground.data.z, //垂直速度，飞机反馈
         // battery_info.voltage ,   //电池电压
         // Flow.DX,
-        // Flow.DY,
-        // velocity_ground.data.x //地面速度，飞机反馈
-        // velocity_ground.data.y//地面速度，飞机反馈
+        // Flow.DY
+
     
         // Flow.DISTANCE_X,
         // adrc_position_x->u,
@@ -147,11 +146,7 @@ void Loop_Task(void)
         // Flow.DY_FIX,
         // adrc_velocity_y->KiTerm,
         // adrc_velocity_y->u,
-        // Flow.ALT,
-        // Flow.TAR_ALT,
-        // Flow.TAR_SPEED_Z
-        // rc_data.pitch,
-        // rc_data.roll,
+        // Flow.TAR_SPEED_Z,
         // Flow.TAR_ANGLE_PITCH,
         // Flow.TAR_ANGLE_ROLL
         
@@ -200,7 +195,7 @@ void Loop_Task(void)
     //                     result_debug_lpf_30hz,
     //                     result_debug_bpf_20hz
  
-    //);
+    // );
 
     #endif
 
@@ -247,7 +242,7 @@ static void Nvic_Init()
     NVIC_Init(&NVIC_InitStructure_UART4);
 
     NVIC_InitTypeDef NVIC_InitStructure_USART6;
-    NVIC_InitStructure_USART6.NVIC_IRQChannelPreemptionPriority = 4;
+    NVIC_InitStructure_USART6.NVIC_IRQChannelPreemptionPriority = 3;
     NVIC_InitStructure_USART6.NVIC_IRQChannelSubPriority        = 0;
     NVIC_InitStructure_USART6.NVIC_IRQChannel                   = USART6_IRQn;
     NVIC_InitStructure_USART6.NVIC_IRQChannelCmd                = ENABLE;

@@ -86,7 +86,6 @@ void DecomposeAngle(double alpha, double delta, double* xangle, double* yangle)
 	*yangle = -2*asin(sin(delta*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
 	*xangle = 2*asin(sin((90.0 - delta)*3.1415926/180)*sin(alpha/2*3.1415926/180))*180 / 3.1415926; 
 }
- int da;
 //onboard sdk 发送控制飞机位置指令
 void control_task()
 {    
@@ -112,7 +111,6 @@ void control_task()
 
 			xy_divisor = 1;
 			CarPass = false;
-            da++;
 			// adrc_velocity_x->e0 = 0;
 			// adrc_velocity_y->e0 = 0;
 			
@@ -453,7 +451,7 @@ void calculate_position(void)
 }
 
 //这段代码注意一定不要放在control_task前面
-void check_control_mode()
+     void check_control_mode()
 {
     if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)
     {

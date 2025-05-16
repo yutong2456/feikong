@@ -142,13 +142,40 @@ typedef struct
 #pragma pack()
 
 Send2Gimbal_DataPack Send2Gimbal;
-void Sent_EulerAngle(USART_TypeDef* usart)
+
+          /*疑似有bug，卡了其他任务*/
+// void Sent_EulerAngle(USART_TypeDef* usart)
+// {
+// 	Send2Gimbal.pitch = pitch;
+// 	Send2Gimbal.roll  = roll;
+// 	Send2Gimbal.yaw   = yaw;
+
+// 	Send2Gimbal.height = (float)Flow.ALT;
+
+// 	Send2Gimbal.vx = Flow.DX;
+// 	Send2Gimbal.vy = Flow.DY;
+
+// 	Send2Gimbal.Fixed_point_flag = Fixed_point_flag;
+// 	Send2Gimbal.ready_flag = ready_flag;
+// 	Send2Gimbal.remind_bullet_flag = remind_bullet_flag;
+    
+// 	Send2Gimbal.crc8_check = std_lib::CRC8((uint8_t *)&Send2Gimbal, sizeof(Send2Gimbal)-1);
+	
+
+// 	for(int i = 0;i<sizeof(Send2Gimbal_DataPack);i++)
+// 	{   
+// 		uint8_t *pdata = (uint8_t *)&Send2Gimbal;
+// 		while (USART_GetFlagStatus(usart, USART_FLAG_TC) == RESET);	
+// 		USART_SendData(usart, pdata[i]);
+// 	}
+// }
+void Sent_EulerAngle()
 {
 	Send2Gimbal.pitch = pitch;
 	Send2Gimbal.roll  = roll;
 	Send2Gimbal.yaw   = yaw;
 
-	Send2Gimbal.height = Flow.ALT;
+	Send2Gimbal.height = (float)Flow.ALT;
 
 	Send2Gimbal.vx = Flow.DX;
 	Send2Gimbal.vy = Flow.DY;
@@ -156,17 +183,12 @@ void Sent_EulerAngle(USART_TypeDef* usart)
 	Send2Gimbal.Fixed_point_flag = Fixed_point_flag;
 	Send2Gimbal.ready_flag = ready_flag;
 	Send2Gimbal.remind_bullet_flag = remind_bullet_flag;
-
+    
 	Send2Gimbal.crc8_check = std_lib::CRC8((uint8_t *)&Send2Gimbal, sizeof(Send2Gimbal)-1);
-	
 
-	for(int i = 0;i<sizeof(Send2Gimbal_DataPack);i++)
-	{   
-		uint8_t *pdata = (uint8_t *)&Send2Gimbal;
-		while (USART_GetFlagStatus(usart, USART_FLAG_TC) == RESET);	
-		USART_SendData(usart, pdata[i]);
-	}
+	Uart6_DMA_Send((uint8_t*)&Send2Gimbal,sizeof(Send2Gimbal));
 }
+
 //-------------------------------------------------------------------以上--
 void BoardCommu()
 {
@@ -187,7 +209,8 @@ void BoardCommu()
 		remind_bullet_flag = 0;
 	}
 			
-	Sent_EulerAngle(USART3);
+	//Sent_EulerAngle(USART3);
+	Sent_EulerAngle();
 }
 
 
